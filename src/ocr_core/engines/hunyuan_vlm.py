@@ -46,6 +46,7 @@ class HunyuanVLMEngine(OCREngine):
         model: str = DEFAULT_MODEL,
         prompt: str = DEFAULT_PROMPT,
         timeout: float = 180.0,
+        probe_timeout: float = 5.0,
         max_tokens: int = 8192,
         allow_remote: bool = False,
     ) -> None:
@@ -53,6 +54,7 @@ class HunyuanVLMEngine(OCREngine):
         self.model = model
         self.prompt = prompt
         self.timeout = float(timeout)
+        self.probe_timeout = float(probe_timeout)
         self.max_tokens = int(max_tokens)
         self.allow_remote = allow_remote
         self._validate_endpoint()
@@ -70,19 +72,22 @@ class HunyuanVLMEngine(OCREngine):
             )
         if self.timeout <= 0:
             raise ValueError("timeout must be greater than zero")
+        if self.probe_timeout <= 0:
+            raise ValueError("probe_timeout must be greater than zero")
         if self.max_tokens <= 0:
             raise ValueError("max_tokens must be greater than zero")
 
     def _url(self, suffix: str) -> str:
         return f"{self.base_url}/{suffix.lstrip('/')}"
 
-    def _request_json(self, url: str, payload: dict | None = None) -> dict:
+    def _request_json(self, url: str, payload: dict | None = None,
+                      timeout: float | None = None) -> dict:
         data = None if payload is None else json.dumps(payload).encode("utf-8")
         headers = {"Accept": "application/json"}
         if data is not None:
             headers["Content-Type"] = "application/json"
         request = Request(url, data=data, headers=headers)
-        with urlopen(request, timeout=self.timeout) as response:
+        with urlopen(request, timeout=self.timeout if timeout is None else timeout) as response:
             raw = response.read()
         parsed = json.loads(raw.decode("utf-8"))
         if not isinstance(parsed, dict):
@@ -90,9 +95,13 @@ class HunyuanVLMEngine(OCREngine):
         return parsed
 
     def available(self) -> bool:
-        """Return True only when the configured server responds to /models."""
+        """Return True only when the configured server responds to /models.
+
+        Uses the short ``probe_timeout`` so routers that poll ``available()``
+        never wait the full inference timeout on a dead server.
+        """
         try:
-            result = self._request_json(self._url("models"))
+            result = self._request_json(self._url("models"), timeout=self.probe_timeout)
             return isinstance(result.get("data"), list)
         except (HTTPError, URLError, TimeoutError, OSError, ValueError, json.JSONDecodeError):
             return False

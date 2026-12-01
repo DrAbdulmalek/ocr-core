@@ -24,13 +24,29 @@ def test_available_uses_models_endpoint(monkeypatch):
     engine = HunyuanVLMEngine()
     calls = []
 
-    def fake_request(url, payload=None):
+    def fake_request(url, payload=None, timeout=None):
         calls.append((url, payload))
         return {"data": [{"id": "HYVL"}]}
 
     monkeypatch.setattr(engine, "_request_json", fake_request)
     assert engine.available() is True
     assert calls == [("http://127.0.0.1:8080/v1/models", None)]
+
+
+def test_available_probes_with_short_timeout(monkeypatch):
+    """available() must never wait the full inference timeout on a dead
+    server — routers poll it per document, so a hung probe blocks routing."""
+    engine = HunyuanVLMEngine(timeout=180.0, probe_timeout=5.0)
+    seen = {}
+
+    def fake_request(url, payload=None, timeout=None):
+        seen["timeout"] = timeout
+        return {"data": [{"id": "HYVL"}]}
+
+    monkeypatch.setattr(engine, "_request_json", fake_request)
+    assert engine.available() is True
+    assert seen["timeout"] == 5.0
+    assert seen["timeout"] != engine.timeout
 
 
 def test_process_image_posts_data_url_and_preserves_unknown_confidence(tmp_path, monkeypatch):
