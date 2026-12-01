@@ -100,9 +100,11 @@ class HunyuanVLMEngine(OCREngine):
     @staticmethod
     def _extract_content(response: dict) -> str:
         choices = response.get("choices")
-        if not isinstance(choices, list) or not choices:
-            raise ValueError("Server response has no choices")
+        if not isinstance(choices, list) or not choices or not isinstance(choices[0], dict):
+            raise ValueError("Server response has no valid choices")
         message = choices[0].get("message", {})
+        if not isinstance(message, dict):
+            raise ValueError("Server response has no valid message")
         content = message.get("content", "")
         if isinstance(content, str):
             return content.strip()
@@ -129,8 +131,10 @@ class HunyuanVLMEngine(OCREngine):
             )
 
         try:
+            mime_type = mimetypes.guess_type(path.name)[0] or ""
+            if not mime_type.startswith("image/"):
+                raise ValueError(f"unsupported image type for file: {path.name}")
             image_bytes = path.read_bytes()
-            mime_type = mimetypes.guess_type(path.name)[0] or "application/octet-stream"
             image_data = base64.b64encode(image_bytes).decode("ascii")
             data_url = f"data:{mime_type};base64,{image_data}"
             payload = {
@@ -163,7 +167,7 @@ class HunyuanVLMEngine(OCREngine):
                     "confidence_status": "unknown",
                 },
             )
-        except (HTTPError, URLError, TimeoutError, OSError, ValueError, json.JSONDecodeError) as exc:
+        except (HTTPError, URLError, TimeoutError, OSError, ValueError, TypeError, IndexError, KeyError) as exc:
             return OCRResult(
                 text="",
                 engine=self.name,
