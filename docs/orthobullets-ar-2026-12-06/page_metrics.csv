@@ -1,0 +1,328 @@
+page,method,residual_errors,words,error_rate_pct,notes
+1,"digital+rules v2.1 (calibration, 10pp visual)",NA,NA,NA,"cover ENGLISH — ara alone garbage; ae6 misses title ORTHOBULLETS textbook, ae3 reads it; CER n/a (cover)"
+3,"v2.3-final visual verification (285pp sample, seed 20261206)",37,537,6.9,مو؟ىى->موسى; ج؄في->جبريني
+5,"v2.3-final visual verification (285pp sample, seed 20261206)",0,10,0.0,ZERO-ERROR 
+7,"v2.3-final visual verification (285pp sample, seed 20261206)",83,389,21.3,ܵحية->صحية; الف؅فة->الفترة
+11,"v2.3-final visual verification (285pp sample, seed 20261206)",50,236,21.2,البدائي->النهائي; المخت؄َف->المختبر
+20,"v2.3-final visual verification (285pp sample, seed 20261206)",51,340,15.0,الخارڊي->الخارجي; الم ريضة->المريضة
+38,"v2.3-final visual verification (285pp sample, seed 20261206)",108,419,25.8,الحرارة35.5->الحرارة 35.5; الالتهاب ية->الالتهابية
+40,"v2.3-final visual verification (285pp sample, seed 20261206)",87,324,26.9,اليقود->لايقود; ملعدل->لمعدل
+52,"v2.3-final visual verification (285pp sample, seed 20261206)",76,335,22.7,اإل لتهابية->الالتهابية; تا ن ج->نتاج
+80,"v2.3-final visual verification (285pp sample, seed 20261206)",93,408,22.8,الصابة->الإصابة; أظهرBhandari->أظهر Bhandari
+95,"v2.3-final visual verification (285pp sample, seed 20261206)",28,87,32.2,(caption missing)->صورة أمامية خلفية و صورة جانبية للركبة...; الأنس ي->الأنسي
+96,"v2.3-final visual verification (285pp sample, seed 20261206)",30,98,30.6,(caption missing)->صورة شعاعية مماسية للركبة تظهر وجوه الرضفة...; سمسم ان ي->سمسمائي
+107,"v2.3-final visual verification (285pp sample, seed 20261206)",36,242,14.9,106 (extra folio)->(none); الجديد ة->الجديدة
+120,"v2.3-final visual verification (285pp sample, seed 20261206)",22,122,18.0,(figure title missing)->تمدد الأوعية الدموية الكيسي (التوت) في دائرة ويليس; المحوريCT->المحوري CT
+125,"v2.3-final visual verification (285pp sample, seed 20261206)",13,227,5.7,واح: د6%->واحد: 6%; التجف اف->التجفاف
+150,"v2.3-final visual verification (285pp sample, seed 20261206)",42,329,12.8,المتحدة1.7->المتحدة 1.7; الأخمص ي->الأخمصي
+154,"digital+rules v2.1 (calibration, 10pp visual)",27,345,7.8,أعالها→أعلاها؛ رضًالعن؛ الطنبوب؛ البدالت؛ سريري الوجمالي الووظيفي
+173,"v2.3-final visual verification (285pp sample, seed 20261206)",30,325,9.2,العمر34->العمر 34; الظنبوب ية الخلفي ة->الظنبوبية الخلفية
+174,"v2.3-final visual verification (285pp sample, seed 20261206)",30,275,10.9,الإجابات1-4:->الإجابات 1-4:; توازنًالديناميكيًالعظم->توازنًا ديناميكيًا لعظم
+198,"digital+rules v2.1 (calibration, 10pp visual)",61,550,11.1,«ال يُطلب»=لا يُطلب؛ خالل؛ العالقة؛ ش يء؛ المغناطيس ي؛ متالزمة
+211,"v2.3-final visual verification (285pp sample, seed 20261206)",15,233,6.4,غائبًالفي->غائبًا في; ال تمطيط->التمطيط
+218,"v2.3-final visual verification (285pp sample, seed 20261206)",120,494,24.3,110 mmHg / 60->110/60 mmHg; كالً منa->كلاً من (a)
+221,"v2.3-final visual verification (285pp sample, seed 20261206)",118,446,26.5,لإلصابة->للإصابة; ملدة24.ساعة->لمدة 24 ساعة
+225,"v2.3-final visual verification (285pp sample, seed 20261206)",178,465,38.3,ق تع ر ي،فحجي->قعري فحجي; الشظ و ية->الشظوية
+232,"v2.3-final visual verification (285pp sample, seed 20261206)",106,397,26.7,الح جرات->الحجرات; شع ر س ية ر.يعة->شعرية سريعة
+236,"v2.3-final visual verification (285pp sample, seed 20261206)",31,170,18.2,المطلقة30->المطلقة 30; سوف%يواجهون->سوف يواجهون
+241,"v2.3-final visual verification (285pp sample, seed 20261206)",15,94,16.0,ت قفع->تقفع; (م ت وسطة)->(متوسطة)
+242,"v2.3-final visual verification (285pp sample, seed 20261206)",799,799,100.0,"CATASTROPHIC (near-total destruction: only ~11/799 tokens correct)->e.g. الأسئلة, ما, 1-5, 242; بCoddingب->Codding"
+251,"v2.3-final visual verification (285pp sample, seed 20261206)",284,284,100.0,"CATASTROPHIC (near-total destruction: 25/284 tokens correct)->e.g. 30-45 mm Hg, العلاج, لفافة القدم; ببب° garbage tokens->(~176 image words missing)"
+265,"v2.3-final visual verification (285pp sample, seed 20261206)",71,392,18.1,يستعرضMcnamira->يستعرض Mcnamira; الكتام->لاكتام
+269,"v2.3-final visual verification (285pp sample, seed 20261206)",88,314,28.0,قامHerscovical->قام Herscovical; ملدة19.3->لمدة 19.3
+271,"v2.3-final visual verification (285pp sample, seed 20261206)",80,261,30.7,العمر50->العمر 50; الراب عةسماكة->الرابعة سماكة
+280,"v2.3-final visual verification (285pp sample, seed 20261206)",18,204,8.8,الساملونيال->السالمونيلا; في60)->في 60%
+282,"v2.3-final visual verification (285pp sample, seed 20261206)",55,292,18.8,بال؅قامن->بالتزامن; من60.->من 60%
+286,"v2.3-final visual verification (285pp sample, seed 20261206)",67,410,16.3,ال ۘي->التي; المرعىى->المرضى
+287,"digital+rules v2.1 (calibration, 10pp visual)",48,450,10.7,الرع ۜܣ=الرضحي (متعدد الأخطاء)؛ ترتيب % والأرقام مختلط؛ ت؅فاسيكلين/سيف؅فياكسون
+298,"v2.3-final visual verification (285pp sample, seed 20261206)",81,417,19.4,ال؄فوتوكول->البروتوكول; ح ۘܢ->حتى
+311,"v2.3-final visual verification (285pp sample, seed 20261206)",36,142,25.4,النخر ي->النخري; بنسبة71.->بنسبة 71%
+312,"v2.3-final visual verification (285pp sample, seed 20261206)",9,158,5.7,الغ رين غ ان->الغانغرين; ال يوجد->لا يوجد
+318,"v2.3-final visual verification (285pp sample, seed 20261206)",54,157,34.4,"DOUBTFUL الحس ي->الحسي; الحبل,الوحش ي->الحبل الوحشي"
+337,"v2.3-final visual verification (285pp sample, seed 20261206)",49,327,15.0,العمر18->العمر 18; الخارڊي->الخارجي
+343,"digital+rules v2.1 (calibration, 10pp visual)",NA,NA,NA,"EN website screenshots; ae6 CER 0.212 / WER 0.636 (jiwer, titles); psm6 wins (complete)"
+353,"digital+rules v2.1 (calibration, 10pp visual)",11,110,10.0,الحاالت؛ جراجي؛ تسمية الشكل والجدول مفقودة من طبقة النص
+359,"v2.3-final visual verification (285pp sample, seed 20261206)",0,1,0.0,ZERO-ERROR 
+370,"v2.3-final visual verification (285pp sample, seed 20261206)",93,349,26.6,ف؅ْكسور->كسور; ال؅فقوة->الترقوة
+397,"v2.3-final visual verification (285pp sample, seed 20261206)",37,265,14.0,DOUBTFUL امرأ ة->امرأة; الم؅قحزحة->المتزحزحة
+400,"v2.3-final visual verification (285pp sample, seed 20261206)",76,162,46.9,لل؅فابط->للترابط; الأ٭ڈر->الأبهر
+403,"v2.3-final visual verification (285pp sample, seed 20261206)",97,97,100.0,CATASTROPHIC اللالج الجغاحي->العلاج الجراحي; الاؾخزباباث->الاستطبابات
+409,"v2.3-final visual verification (285pp sample, seed 20261206)",119,119,100.0,CATASTROPHIC اللالج الجغاحي->العلاج الجراحي; الاؾخزباباث->الاستطبابات
+427,"v2.3-final visual verification (285pp sample, seed 20261206)",52,375,13.9,شيوعًالبعد->شيوعًا بعد; العضلEMG)->العضل EMG)
+434,"v2.3-final visual verification (285pp sample, seed 20261206)",60,286,21.0,قامNho->قام Nho; الصورةA.تمثل->الصورة A تمثل
+438,"v2.3-final visual verification (285pp sample, seed 20261206)",135,598,22.6,الأنس ي->الأنسي; العوا < مل->العوامل
+456,"v2.3-final visual verification (285pp sample, seed 20261206)",54,316,17.1,الخارڊي->الخارجي; وال؄فاةي.->والبراغي.
+464,"v2.3-final visual verification (285pp sample, seed 20261206)",28,285,9.8,
+470,"v2.3-final visual verification (285pp sample, seed 20261206)",21,312,6.7,
+473,"v2.3-final visual verification (285pp sample, seed 20261206)",20,188,10.6,
+483,"digital+rules v2.1 (calibration, 10pp visual)",20,280,7.1,العظ مية؛ وفقًالملعايير؛ ملقاومة (أصلحتها v2.2)؛ الإصالح
+484,"v2.3-final visual verification (285pp sample, seed 20261206)",23,240,9.6,
+488,"v2.3-final visual verification (285pp sample, seed 20261206)",30,312,9.6,
+492,"v2.3-final visual verification (285pp sample, seed 20261206)",60,355,16.9,
+499,"v2.3-final visual verification (285pp sample, seed 20261206)",38,309,12.3,
+502,"v2.3-final visual verification (285pp sample, seed 20261206)",45,337,13.4,العًلج->العلاج; ال يوجد->لا يوجد
+505,"v2.3-final visual verification (285pp sample, seed 20261206)",55,302,18.2,ال سيخ->السيخ; العًلج->العلاج
+528,"v2.3-final visual verification (285pp sample, seed 20261206)",73,361,20.2,כيمن->الأيمن; כشعة->الأشعة
+540,"digital+rules v2.1 (calibration, 10pp visual)",NA,NA,NA,EN website screenshots; ae6 captures all 6 video titles (~86% words)
+556,"v2.3-final visual verification (285pp sample, seed 20261206)",370,424,87.3,CATASTROPHIC الإاما ِفاث->المضاعفات; ألاهثر->الأكثر
+571,"v2.3-final visual verification (285pp sample, seed 20261206)",45,370,12.2,الوحآي->الوحشي; الوحش ي->الوحشي
+575,"v2.3-final visual verification (285pp sample, seed 20261206)",13,271,4.8,41.عامًالمصابة->41 عاماً مصابة; الموܷحة->الموضحة
+581,"v2.3-final visual verification (285pp sample, seed 20261206)",116,137,84.7,CATASTROPHIC اسجلاو لمأتل->التأمل والجس; ريوصتلا->التصوير
+618,"digital+rules v2.1 (calibration, 10pp visual)",15,250,6.0,كابالن=كابلان؛ ألذية=لأذية؛ العضالت؛ ش يء
+621,"v2.3-final visual verification (285pp sample, seed 20261206)",57,406,14.0,
+625,"v2.3-final visual verification (285pp sample, seed 20261206)",63,455,13.8,
+631,"v2.3-final visual verification (285pp sample, seed 20261206)",17,260,6.5,
+636,"v2.3-final visual verification (285pp sample, seed 20261206)",37,406,9.1,
+652,"v2.3-final visual verification (285pp sample, seed 20261206)",26,269,9.7,
+668,"v2.3-final visual verification (285pp sample, seed 20261206)",48,413,11.6,
+676,"v2.3-final visual verification (285pp sample, seed 20261206)",66,448,14.7,الوحآي->الوحشي; ثلاȜي->ثلاثي
+677,"v2.3-final visual verification (285pp sample, seed 20261206)",126,669,18.8,ب ح ۘى ى->حتى; ث ۚي->ثني
+687,"v2.3-final visual verification (285pp sample, seed 20261206)",46,340,13.5,شيوعًالهو->شيوعًا هو; ال݀جز->العجز
+690,"v2.3-final visual verification (285pp sample, seed 20261206)",28,112,25.0,حلزونيًا)A1)->حلزونيًا (A1); الإسفي ۚي->الإسفيني
+712,"v2.3-final visual verification (285pp sample, seed 20261206)",27,321,8.4,في85 من الحالات%->في 85% من الحالات; أجرىChapman->أجرى Chapman
+739,"v2.3-final visual verification (285pp sample, seed 20261206)",47,394,11.9,النتائ ج->النتائج; زم و الؤه->وزملاؤه
+755,"v2.3-final visual verification (285pp sample, seed 20261206)",70,399,17.5,محلول0.45.->محلول 0.45%; ال يوجد->لا يوجد
+760,"v2.3-final visual verification (285pp sample, seed 20261206)",6,336,1.8,قد ال->قد لا; أساالك->أسلاك
+780,"v2.3-final visual verification (285pp sample, seed 20261206)",10,207,4.8,كسورGaleazzi->كسور Galeazzi; إجراءDarrach->إجراء Darrach
+785,"v2.3-final visual verification (285pp sample, seed 20261206)",13,203,6.4,حسبOTA->حسب OTA; البعيد)DRUJ(->البعيد (DRUJ)
+799,"v2.3-final visual verification (285pp sample, seed 20261206)",8,230,3.5,)63% (->(63%); الانق العية->الانقاعية
+805,"v2.3-final visual verification (285pp sample, seed 20261206)",33,365,9.0,في12 - 20->في 12-20%; املُميت->المُميت
+816,"v2.3-final visual verification (285pp sample, seed 20261206)",20,219,9.1,العمر32->العمر 32; الوحش ي->الوحشي
+819,"v2.3-final visual verification (285pp sample, seed 20261206)",42,271,15.5,إصاباتLC3->إصابات LC3; ناقشPennal->ناقش Pennal
+833,"v2.3-final visual verification (285pp sample, seed 20261206)",13,233,5.6,الشك ل->الشكل; قاع دة->قاعدة
+838,"v2.3-final visual verification (285pp sample, seed 20261206)",38,268,14.2,قامLefaiver->قام Lefaiver; الملقطعي->المقطعي
+849,"v2.3-final visual verification (285pp sample, seed 20261206)",428,476,89.9,CATASTROPHIC صعؽRoutt->درس Routt; الجلض->الجلد
+855,"v2.3-final visual verification (285pp sample, seed 20261206)",271,293,92.5,CATASTROPHIC وظض->وجد; الحىى->الحوض
+861,"v2.3-final visual verification (285pp sample, seed 20261206)",422,488,86.5,CATASTROPHIC الحىى->الحوض; ال٣ىة->القوة
+869,"v2.3-final visual verification (285pp sample, seed 20261206)",47,288,16.3,Youngوآخرون->Young وآخرون; الجان بي->الجانبي
+879,"v2.3-final visual verification (285pp sample, seed 20261206)",20,162,12.3,العص بي->العصبي; ال݀جز->العجز
+883,"v2.3-final visual verification (285pp sample, seed 20261206)",12,178,6.7,الحراحي->الجراحي; الالخلفية->الخلفية
+903,"v2.3-final visual verification (285pp sample, seed 20261206)",5,43,11.6,كال->كلا; الالسم->اللااسم
+923,"v2.3-final visual verification (285pp sample, seed 20261206)",61,473,12.9,المض ي قدمًالفي->المضي قدمًا في; (كوتشرKocher.)->كوتشر (Kocher)
+929,"v2.3-final visual verification (285pp sample, seed 20261206)",33,344,9.6,معرضًاللخطر->معرضًا للخطر; كال->كلا
+932,"v2.3-final visual verification (285pp sample, seed 20261206)",15,90,16.7,األ الشك:لA->الأشكال: A; كسرًاليشمل->كسرًا يشمل
+942,"v2.3-final visual verification (285pp sample, seed 20261206)",425,470,90.4,CATASTROPHIC ال غص->الرد; هاجح->ناجح
+945,"v2.3-final visual verification (285pp sample, seed 20261206)",119,157,75.8,CATASTROPHIC صىعة->صورة; الؿ ُي ُت->السينية
+977,"v2.3-final visual verification (285pp sample, seed 20261206)",24,284,8.5,كسرًالحادًالفي->كسرًا حادًا في; الماد خل->المداخل
+982,"v2.3-final visual verification (285pp sample, seed 20261206)",25,232,10.8,السنىعالآلية->السن، الآلية; يڊيحدث->يحدث
+988,"v2.3-final visual verification (285pp sample, seed 20261206)",55,377,14.6,توܷح->توضح; ܵحيحة->صحيحة
+992,"v2.3-final visual verification (285pp sample, seed 20261206)",50,253,19.8,الموܷحة->الموضحة; الرىعولذلك->الرضي. ولذلك
+1002,"v2.3-final visual verification (285pp sample, seed 20261206)",51,246,20.7,هو64-6->هو 6-64%; الال ي عائ و->اللاوعائي
+1005,"v2.3-final visual verification (285pp sample, seed 20261206)",279,471,59.2,CATASTROPHIC الفخلذ->الفخذ; الصلابات->الإصابات
+1010,"v2.3-final visual verification (285pp sample, seed 20261206)",45,203,22.2,الواليلات المتحلدة لدهها->الولايات المتحدة لديها; 9-6 %مرتبطة->6-9% مرتبطة
+1012,"digital+rules v2.1 (calibration, 10pp visual)",NA,NA,NA,"figure page, labels Type II/III/IV only; ae6 finds 5/6 labels w/ errors, ae3 finds none"
+1065,"v2.3-final visual verification (285pp sample, seed 20261206)",41,411,10.0,المش ي في المجتم.ع->المشي في المجتمع; خيارًالجيدًالإلنقاذ->خيارًا جيدًا لإنقاذ
+1096,"v2.3-final visual verification (285pp sample, seed 20261206)",1,3,33.3,الأفضل3->الأفضل 3
+1098,"v2.3-final visual verification (285pp sample, seed 20261206)",54,281,19.2,في16 /9 حالت->في 9/16 حالات; الزنلليي->الانزلاقي
+1111,"v2.3-final visual verification (285pp sample, seed 20261206)",15,110,13.6,شيوعًالأثناء->شيوعًا أثناء; الزنجبار->الانجبار
+1119,"v2.3-final visual verification (285pp sample, seed 20261206)",47,450,10.4,ىىعالمر->المرضى; ىىءيتما->يتماشى
+1124,"v2.3-final visual verification (285pp sample, seed 20261206)",30,191,15.7,ترصيف ܵحي ح->ترصيف صحيح; ال؄فوستات->البروستات
+1129,"v2.3-final visual verification (285pp sample, seed 20261206)",2,11,18.2,القاطي->القاصي
+1146,"digital+rules v2.1 (calibration, 10pp visual)",NA,NA,NA,"X-ray + EN screenshots; ae6 finds Technique Guide titles, ae3 misses them"
+1160,"v2.3-final visual verification (285pp sample, seed 20261206)",62,443,14.0,�ي ... ليند28. الانقلاب٪->ليندسي ... ~28%; الطبي5 + ىلإ20->الطبيعي 5+ إلى 20+
+1161,"v2.3-final visual verification (285pp sample, seed 20261206)",67,423,15.8,�ي و أكثر منع: ... عر15.درجة->هي ... عرضي و أكبر من 15 درجة; ي؅ فاوح بين 15 ىل إ٪ 30.٪)->يتراوح بين 15% إلى 30%
+1163,"v2.3-final visual verification (285pp sample, seed 20261206)",58,422,13.7,لتقييمآ�ي فخذي مختلط->لتقييم الانحراف ... مشاشي فخذي مختلط; الدوران10 بعد السفود هو° 40 <،%->الدوران 10°< بعد السفود هو 40%
+1187,"digital+rules v2.1 (calibration, 10pp visual)",34,360,9.4,جزء موثّق فقط؛ ل يؤدي؛ دائماا/مانعاا؛ هؤلء؛ النقوي
+1187,"v2.3-final visual verification (285pp sample, seed 20261206)",50,533,9.4,دائماا مانعاا->دائمًا مانعًا; ل يزيد / ل توجد->لا يزيد / لا توجد
+1194,"v2.3-final visual verification (285pp sample, seed 20261206)",60,378,15.9,سوء ال؅فصيف->سوء الترصيف; متشا ٭ڈة->متشابهة
+1206,"v2.3-final visual verification (285pp sample, seed 20261206)",26,131,19.8,ي الأروح أو الأفحجىطتؤدي إلى الفخذ القا.->تؤدي إلى الفخذ القاصي الأروح أو الأفحج.; الصلي بي->الصليبي
+1210,"v2.3-final visual verification (285pp sample, seed 20261206)",45,278,16.2,النتائج متة غير تو عتمد->النتائج متغيرة وتعتمد; ال تسمح بدائل الفخذ البعيدة ب إجراء ال تثبيت ب السيخ->لا تسمح بدائل الفخذ البعيدة بإجراء التثبيت بالسيخ
+1221,"v2.3-final visual verification (285pp sample, seed 20261206)",65,403,16.1,ت بديل مف صل الركبة->تبديل مفصل الركبة; النتائج متة غير تو عتمد->النتائج متغيرة وتعتمد
+1229,"v2.3-final visual verification (285pp sample, seed 20261206)",6,74,8.1,تمامًالتوفير->تمامًا لتوفير; في.العظام->في العظام
+1263,"v2.3-final visual verification (285pp sample, seed 20261206)",73,487,15.0,كل4-2 ساعات->كل 2-4 ساعات; الشكل A �ي في مواقع مختلفة. لحسابعهو جدول->الشكل A هو جدول ... لحساب ABI
+1271,"v2.3-final visual verification (285pp sample, seed 20261206)",33,267,12.4,العض الت المسؤولة->العضلات المسؤولة; الانقباض ي القاص ي لإلصابة->الانقباضي القاصي للإصابة
+1275,"v2.3-final visual verification (285pp sample, seed 20261206)",20,125,16.0,(10 من جميع كسور%الطبق.)الظنبوبي->(10% من جميع كسور الطبق الظنبوبي); ال تتناسب مع تصنيفSchatzker->لا تتناسب مع تصنيف Schatzker
+1284,"v2.3-final visual verification (285pp sample, seed 20261206)",44,228,19.3,الظنبوب ي->الظنبوبي; ت ظهر انشطار داخل م فصلي->تُظهر انشطار داخل مفصلي
+1288,"v2.3-final visual verification (285pp sample, seed 20261206)",122,484,25.2,الوحش ي (x10)->الوحشي; كسورI Schatzker I->كسور Schatzker II
+1302,"v2.3-final visual verification (285pp sample, seed 20261206)",77,427,18.0,ال حجرات (x2)->الحجرات; مال ئ مة->ملائمة
+1303,"v2.3-final visual verification (285pp sample, seed 20261206)",66,431,15.3,للتد الخل الجراحي->للتدخل الجراحي; ت ار جعي داخل نقي،عظم الفخذ->تراجعي داخل نقي عظم الفخذ
+1308,"v2.3-final visual verification (285pp sample, seed 20261206)",67,429,15.6,الساسنالخلفية الإنسيّة في الفاصل ... الرأس الإ قية->الساقية ... الرأس الإنسيّة; مرعىي62 ... لدى٪ 91 يف من المرعىى->مرضي في 62% ... لدى 91% من المرضى
+1315,"v2.3-final visual verification (285pp sample, seed 20261206)",29,204,14.2,تثبيت ݠجين حول المفصل->تثبيت هجين حول المفصل; نݤج جراحي على مراحل مع تطبيق مثبت خا رڊي->نهج جراحي على مراحل مع تطبيق مثبت خارجي
+1319,"v2.3-final visual verification (285pp sample, seed 20261206)",30,234,12.8,الأشكال من66 A لى إ66 D->الأشكال من 66A إلى 66D; الركبة اليم ۚى->الركبة اليمنى
+1335,"v2.3-final visual verification (285pp sample, seed 20261206)",56,392,14.3,ال طبق الظنبوبي (x5) / انخ ماص / منخ مص->الطبق الظنبوبي / انخماص / منخمص; الأنس ي% 20، والرباط الجانبي الوحش ي% 3، والغضاريف الهلالية% 20->الأنسي 20%، والرباط الجانبي الوحشي 3%، والغضاريف الهلالية 20%
+1336,"v2.3-final visual verification (285pp sample, seed 20261206)",37,219,16.9,تباعد < اللقم الظنبوبية3 mm->تباعد اللقم الظنبوبية > 3 mm; الانخ ما ص المفصلي->الانخماص المفصلي
+1339,"v2.3-final visual verification (285pp sample, seed 20261206)",13,179,7.3,جسم،الظنبوب ... الأنسجة.الرخوة->جسم الظنبوب ... الأنسجة الرخوة; نوع A2.1 (مائل وحش)ي->نوع A2.1 (مائل وحشي)
+1347,"v2.3-final visual verification (285pp sample, seed 20261206)",88,412,21.4,البراغي الحا صر ة / الحا صرة (x5)->البراغي الحاصرة; الوحآىي والخلف من ال سيخ->الوحشي والخلف من السيخ
+1352,"v2.3-final visual verification (285pp sample, seed 20261206)",51,309,16.5,�ي وآخرون دراسة تقدّمية حشدية لآيقدّم ري12 ية�ي->يقدّم ريشي وآخرون دراسة تقدّمية حشدية لـ 12 مريضاً; هيس؅فمان ... ال ۘي تم تدبيرها بسيخ داخل نقو ي->هيسترمان ... التي تم تدبيرها بسيخ داخل نقوي
+1381,"v2.3-final visual verification (285pp sample, seed 20261206)",0,1,0.0,ZERO-ERROR 
+1383,"v2.3-final visual verification (285pp sample, seed 20261206)",48,316,15.2,طريقًالسريعًالرئيسيًالوأصيب->طريقًا سريعًا رئيسيًا وأصيب; المفهوم تم ا الختب هر->المفهوم تم اختباره
+1401,"v2.3-final visual verification (285pp sample, seed 20261206)",112,570,19.6,عالجين م ئ كاف ت ين->علاجين متكافئين; عظ م (x5) / عرض ي / الكس ور->عظم / عرضي / الكسور
+1426,"v2.3-final visual verification (285pp sample, seed 20261206)",69,466,14.8,الظن ب ابي / الظن ابي ب (x2)->الظنابيب; أن10 (11) من المرضى كانوا مصابين بمتلازمة%الحجرات->أن 10 (11%) من المرضى كانوا مصابين بمتلازمة الحجرات
+1427,"v2.3-final visual verification (285pp sample, seed 20261206)",50,395,12.7,فع االً في دراسة أجريت على1000 كس ر مغلق في جدل الظنبو ب->فعّالاً في دراسة أجريت على 1000 كسر مغلق في جدل الظنبوب; ال توجد (x4) / ال يوجد (x2)->لا توجد / لا يوجد
+1440,"digital+rules v2.1 (calibration, 10pp visual)",NA,NA,NA,"EN website screenshots; ae6 CER 0.411 / WER 0.503 (jiwer, titles, inflated by noise); psm6 wins"
+1448,"v2.3-final visual verification (285pp sample, seed 20261206)",49,326,15.0,ال للتدبير)1،(التجبير الفوري)2،يڊ(استخدام مثبت خار)3 يڊ(استعادة->للتدبير (1)، التجبير الفوري (2)، استخدام مثبت خارجي، (3) استعادة; الإجابة1 في: مع مثل هذا الكسر القص المنحشر ى بالتثبيت الخارڊي كإجراء مؤقتىط، يو للمساعدة في ٮڈدئة->الإجابة 1: مع مثل هذا الكسر القصير المنحشر، يوصى بالتثبيت الخارجي كإجراء مؤقت، للمساعدة في تهدئة
+1450,"v2.3-final visual verification (285pp sample, seed 20261206)",22,207,10.6,الإجابة4 يع: يعد التصوير المقط المحوسب->الإجابة 4: يعد التصوير المقطعي المحوسب; علب ۘي ܥجائر يوميًا->علبتي سجائر يوميًا
+1459,"v2.3-final visual verification (285pp sample, seed 20261206)",43,247,17.4,المساحة الواضحة ًإنسيا ... ظهري ًالمؤشر تنبؤي ل حدوث->المساحة الواضحة إنسياً ... ظهرياً مؤشر تنبؤي لحدوث; المساحة الواضحة الإنسية هي المسافة بين الكعب الإنس ي الوحش ي +القعب.الإنس ي->المساحة الواضحة الإنسية هي المسافة بين الكعب الإنسي الوحشي + القعب الإنسي
+1460,"v2.3-final visual verification (285pp sample, seed 20261206)",27,150,18.0,الوثي الشظ وي القعبي أو الانقلاع الشظوي القاص ي->الوثي الشظوي القعبي أو الانقلاع الشظوي القاصي; كسر الكعب الإنس ي العمودي وانحشار الظنبوب القاص ي الأمامي ّالإنس ي->كسر الكعب الإنسي العمودي وانحشار الظنبوب القاصي الأمامي الإنسي
+1465,"v2.3-final visual verification (285pp sample, seed 20261206)",25,279,9.0,الُرتبط->المُرتبط; الرافقة->المرافقة
+1469,"v2.3-final visual verification (285pp sample, seed 20261206)",0,1,0.0,ZERO-ERROR 
+1482,"v2.3-final visual verification (285pp sample, seed 20261206)",60,419,14.3,ألانس ي->الأنسي; ألاجابة2->الإجابة 2
+1517,"v2.3-final visual verification (285pp sample, seed 20261206)",22,123,17.9,ࡩي->في; تثȎيت->تثبيت
+1523,"v2.3-final visual verification (285pp sample, seed 20261206)",38,216,17.6,כمامي->الأمامي; لجابة->الإجابة
+1533,"v2.3-final visual verification (285pp sample, seed 20261206)",26,283,9.2,المفهوم الاختلاف->المفهوم المختبر; مرعىى->مرضى
+1554,"v2.3-final visual verification (285pp sample, seed 20261206)",29,238,12.2,الموܷح->الموضح; الخارڊي->الخارجي
+1555,"v2.3-final visual verification (285pp sample, seed 20261206)",39,241,16.2,المرعىى->المرضى; منقاح->منزاح
+1563,"v2.3-final visual verification (285pp sample, seed 20261206)",1,18,5.6,(كسور القعب)ما->(كسور القعب) ما
+1572,"v2.3-final visual verification (285pp sample, seed 20261206)",40,290,13.8,عالمةHawkins->علامة Hawkins; ال رض->الرض
+1575,"v2.3-final visual verification (285pp sample, seed 20261206)",80,538,14.9,ال ق عب->القعب; ال يكون->لا يكون
+1590,"v2.3-final visual verification (285pp sample, seed 20261206)",19,217,8.8,ال قعب->القعب; وال تخطئ->ولا تخطئ
+1592,"v2.3-final visual verification (285pp sample, seed 20261206)",12,118,10.2,المغناطيس ي->المغناطيسي; ال قع ب->القعب
+1598,"v2.3-final visual verification (285pp sample, seed 20261206)",11,151,7.3,ال و حشية->الوحشية; الأنس ي->الأنسي
+1631,"v2.3-final visual verification (285pp sample, seed 20261206)",40,546,7.3,اامل ز(احةDIACFs)->المزاحة (DIACFs); الحظوا->لاحظوا
+1634,"v2.3-final visual verification (285pp sample, seed 20261206)",47,409,11.5,ن اال عطاف->الانعطاف; ال عبي ق->القعبي
+1643,"v2.3-final visual verification (285pp sample, seed 20261206)",36,359,10.0,اال سياخ ع بر->الأسياخ عبر; ثال ثية->ثلاثية
+1650,"v2.3-final visual verification (285pp sample, seed 20261206)",59,392,15.1,ت يمح ل->تحميل; املُرتبط->المُرتَبَط
+1690,"v2.3-final visual verification (285pp sample, seed 20261206)",28,136,20.6,كال القرصين->كلا القرصين; منL1->من L1
+1694,"v2.3-final visual verification (285pp sample, seed 20261206)",10,209,4.8,ت عتبر->تعتبر; واحدًالمن->واحداً من
+1713,"digital+rules v2.1 (calibration, 10pp visual)",35,250,14.0,58 خطأ في v2.1؛ v2.2 أصلحت ~23 (ی الفارسية ~20 + الارتصاف/الوجهات/إلى)
+1719,"v2.3-final visual verification (285pp sample, seed 20261206)",66,298,22.1,ىلإ->إلى; ال؅قوي->التزوي
+1737,"v2.3-final visual verification (285pp sample, seed 20261206)",13,184,7.1,األ قراص المن فتقة->الأقراص المنفتقة; ملحتوى->لمحتوى
+1740,"v2.3-final visual verification (285pp sample, seed 20261206)",88,306,28.8,لإلنسان->للإنسان; الأجابة->الإجابة
+1745,"v2.3-final visual verification (285pp sample, seed 20261206)",37,325,11.4,ملحتوى->لمحتوى; الحظوا->لاحظوا
+1760,"v2.3-final visual verification (285pp sample, seed 20261206)",24,215,11.2,األ سباب->الأسباب; ملس->لمس
+1800,"v2.3-final visual verification (285pp sample, seed 20261206)",71,557,12.7,ى ىعفي->في; الروتي ۚي->الروتيني
+1809,"v2.3-final visual verification (285pp sample, seed 20261206)",26,270,9.6,يرق بال->الرقبي; ىىعالمر->المرضى
+1814,"v2.3-final visual verification (285pp sample, seed 20261206)",19,149,12.8,الفيقيولوجيا->الفيزيولوجيا; ال؅فقوة->الترقوة
+1823,"v2.3-final visual verification (285pp sample, seed 20261206)",26,358,7.3,التمك ين->التمكين; إلصابة->لإصابة
+1837,"v2.3-final visual verification (285pp sample, seed 20261206)",28,293,9.6,ام ق->قام; الحظوا->لاحظوا
+1861,"v2.3-final visual verification (285pp sample, seed 20261206)",52,841,6.2,DOUBTFUL الإ٭ڈام->الإبهام; ال݀جزية->العجزية
+1878,"v2.3-final visual verification (285pp sample, seed 20261206)",65,517,12.6,أجرىPaquet->أجرى Paquet; الحتفاظ->الاحتفاظ
+1888,"v2.3-final visual verification (285pp sample, seed 20261206)",47,496,9.5,العتالل->الاعتلال; ل يستعيدون->لا يستعيدون
+1894,"v2.3-final visual verification (285pp sample, seed 20261206)",0,118,0.0,ZERO-ERROR 
+1895,"v2.3-final visual verification (285pp sample, seed 20261206)",2,102,2.0,العمر9->العمر 9; لدى100->لدى 100
+1910,"v2.3-final visual verification (285pp sample, seed 20261206)",0,268,0.0,ZERO-ERROR 
+1919,"v2.3-final visual verification (285pp sample, seed 20261206)",34,179,19.0,الس ۚي->السني; المع؅فض->المعترض
+1933,"v2.3-final visual verification (285pp sample, seed 20261206)",45,273,16.5,العمر35->العمر 35; الطلس->الأطلس
+1941,"v2.3-final visual verification (285pp sample, seed 20261206)",50,215,23.3,الثانو ي->الثانوي; مفص ل->مفصل
+1951,"v2.3-final visual verification (285pp sample, seed 20261206)",52,417,12.5,المرعىى->المرضى; الس ۚي->السني
+1953,"v2.3-final visual verification (285pp sample, seed 20261206)",49,318,15.4,قامFehling->قام Fehling; يوܷح->يوضح
+1959,"v2.3-final visual verification (285pp sample, seed 20261206)",79,460,17.2,م؅قايد->متزايد; بس؅فة->بسترة
+1969,"v2.3-final visual verification (285pp sample, seed 20261206)",34,327,10.4,و୒يثاق->وإيثاق; العمر< 50->العمر > 50
+1970,"v2.3-final visual verification (285pp sample, seed 20261206)",67,524,12.8,الس ۚي->السني; ال ۘي->التي
+1986,"digital+rules v2.1 (calibration, 10pp visual)",NA,NA,NA,EN website screenshots; ae3 slightly better (reads Gardner-Wells Tongs thumbnail)
+1991,"v2.3-final visual verification (285pp sample, seed 20261206)",54,337,16.0,الوج ي ه->الوجيه; الملفهوم->المفهوم
+2002,"v2.3-final visual verification (285pp sample, seed 20261206)",17,175,9.7,ال خط المت وسط->الخط المتوسط; واحم->واحد
+2022,"v2.3-final visual verification (285pp sample, seed 20261206)",29,266,10.9,أسيلخ->أسياخ; ال يزال->لا يزال
+2043,"v2.3-final visual verification (285pp sample, seed 20261206)",14,220,6.4,ܿجز->عجز; باس؅فواح->باسترواح
+2048,"v2.3-final visual verification (285pp sample, seed 20261206)",80,329,24.3,المغناطيس ي->المغناطيسي; ان طا ضغ->انضغاط
+2061,"v2.3-final visual verification (285pp sample, seed 20261206)",80,496,16.1,أملها->ألمها; ضر و ض عالية ال ة طاق->رضوض عالية الطاقة
+2063,"v2.3-final visual verification (285pp sample, seed 20261206)",146,640,22.8,الصور تان D وE ما ه صور تان شعاعي تان جانبي تان ل لقدمين->الصورتان D وE هما صورتان شعاعيتان جانبيتان للقدمين; ال تو اليح ض ن C وD ه ما->التوضيحان C وD هما
+2078,"v2.3-final visual verification (285pp sample, seed 20261206)",58,425,13.6,كهرب ائي->كهربائي; ألنم اط->لأنماط
+2079,"v2.3-final visual verification (285pp sample, seed 20261206)",53,391,13.6,المغناطيس ي->المغناطيسي; ال يعانون->لا يعانون
+2080,"v2.3-final visual verification (285pp sample, seed 20261206)",25,116,21.6,كسرChance->كسر Chance; الانثناء- لت الباعد->الانثناء-التباعد
+2084,"v2.3-final visual verification (285pp sample, seed 20261206)",41,321,12.8,ܿجز->عجز; ال ۘي->التي
+2090,"v2.3-final visual verification (285pp sample, seed 20261206)",130,404,32.2,ب �ي ... سالرنين المغناطي->بالرنين المغناطيسي; القط ۚي->القطني
+2103,"v2.3-final visual verification (285pp sample, seed 20261206)",0,1,0.0,ZERO-ERROR 
+2105,"v2.3-final visual verification (285pp sample, seed 20261206)",42,514,8.2,الإلسمنت->الإسمنت; المج اورة->المجاورة
+2106,"v2.3-final visual verification (285pp sample, seed 20261206)",46,297,15.5,المغناطيس ي->المغناطيسي; آلم->آلام
+2108,"v2.3-final visual verification (285pp sample, seed 20261206)",67,458,14.6,تصنيف الفقرات->تصنيع الفقرات; يوص ي->يوصي
+2112,"v2.3-final visual verification (285pp sample, seed 20261206)",53,412,12.9,معدل ا٪ لوفيات->معدل الوفيات; عصبيًالأجرىGertzbein->عصبيًا. أجرى Gertzbein
+2113,"v2.3-final visual verification (285pp sample, seed 20261206)",62,447,13.9,وال نصمام->والانصمام; النضغاطي->الانضغاطي
+2115,"v2.3-final visual verification (285pp sample, seed 20261206)",5,24,20.8,التنكس ي->التنكسي; الحلات->الحالات
+2119,"v2.3-final visual verification (285pp sample, seed 20261206)",14,122,11.5,الن خاع->النخاع; بلانتش ار->بالانتشار
+2121,"v2.3-final visual verification (285pp sample, seed 20261206)",48,333,14.4,لعبو->لاعبو; لإلصابة->للإصابة
+2128,"v2.3-final visual verification (285pp sample, seed 20261206)",32,244,13.1,المغناطيس ي->المغناطيسي; ال دماغي->الدماغي
+2145,"v2.3-final visual verification (285pp sample, seed 20261206)",68,291,23.4,الرق بܣ->الرقبي; العصȎية->العصبية
+2147,"v2.3-final visual verification (285pp sample, seed 20261206)",100,332,30.1,المرع ۜܢ->المرضى; توܷݳ->توضح
+2153,"v2.3-final visual verification (285pp sample, seed 20261206)",106,362,29.3,الرق بܣ->الرقبي; المآ ۜܣ->المشي
+2156,"v2.3-final visual verification (285pp sample, seed 20261206)",152,572,26.6,المرع ۜܢ->المرضى; المغناطʋس ۜܣ->المغناطيسي
+2162,"v2.3-final visual verification (285pp sample, seed 20261206)",436,576,75.7,CATASTROPHIC موجو اه تصهههوير متوااق->وموجودات تصوير متوافقة; المصهههابغن->المصابين
+2188,"v2.3-final visual verification (285pp sample, seed 20261206)",352,425,82.8,CATASTROPHIC اممأة تباغ من المللم67 عاماج->امرأة تبلغ من العمر 67 عاماً; الفوالم بالمنتئ ابغناطيس ي->التصوير بالرنين المغناطيسي
+2191,"v2.3-final visual verification (285pp sample, seed 20261206)",413,525,78.7,CATASTROPHIC اس وا ال مص->استئصال القرص; ابملض->المريض
+2193,"v2.3-final visual verification (285pp sample, seed 20261206)",381,520,73.3,CATASTROPHIC اممأة تباغ من المللم67 عاماج->امرأة تبلغ من العمر 67 عاماً; الفوالم بالمنتئ ابغناطيس ي->التصوير بالرنين المغناطيسي
+2198,"v2.3-final visual verification (285pp sample, seed 20261206)",215,295,72.9,CATASTROPHIC الفوالم الشملاع ابائل->التصوير الشعاعي المائل; الحفاسعة والناععة->الحساسية والنوعية
+2204,"v2.3-final visual verification (285pp sample, seed 20261206)",54,469,11.5,الستئصال->لاستئصال; المغناطيس ي->المغناطيسي
+2228,"v2.3-final visual verification (285pp sample, seed 20261206)",58,587,9.9,شعورًالبالخدر->شعورًا بالخدر; الاعتالالت->الاعتلالات
+2231,"v2.3-final visual verification (285pp sample, seed 20261206)",34,390,8.7,الحنج ري.الراجع->الحنجري الراجع; ي ستثمر->يستثمر
+2238,"v2.3-final visual verification (285pp sample, seed 20261206)",38,190,20.0,لالعتالالت->للاعتلالات; العضد ية->العضدية
+2243,"v2.3-final visual verification (285pp sample, seed 20261206)",72,401,18.0,الإ٭ڈام->الإبهام; ث ۚي->ثني
+2261,"v2.3-final visual verification (285pp sample, seed 20261206)",20,112,17.9,بين1.6 إلى 6. 25 %->بين 1.6 إلى 6.25%; الساب ق->السابق
+2281,"v2.3-final visual verification (285pp sample, seed 20261206)",76,502,15.1,الر نين المغناطيس ي->الرنين المغناطيسي; مزيد م.ن->مزيد من
+2284,"v2.3-final visual verification (285pp sample, seed 20261206)",26,276,9.4,الانفت اقات->الانفتاقات; ال يوجد->لا يوجد
+2290,"v2.3-final visual verification (285pp sample, seed 20261206)",7,59,11.9,الناش ئ->الناشئ; أل م->ألم
+2299,"v2.3-final visual verification (285pp sample, seed 20261206)",52,366,14.2,صدري ة->صدرية; راجعBohlman->راجع Bohlman
+2309,"v2.3-final visual verification (285pp sample, seed 20261206)",40,333,12.0,"ال عمود ال"" فقري->العمود الفقري; ال نفس ي اال جتماعي->النفسي الاجتماعي"
+2332,"v2.3-final visual verification (285pp sample, seed 20261206)",47,275,17.1,ال يوجد->لا يوجد; س جِلَت->سُجِّلت
+2334,"v2.3-final visual verification (285pp sample, seed 20261206)",25,261,9.6,إلعطاء->لإعطاء; التأه يل ٍكما->التأهيل كما
+2340,"v2.3-final visual verification (285pp sample, seed 20261206)",16,282,5.7,المغناطيس ي->المغناطيسي; فتق ف ي->فتق في
+2370,"v2.3-final visual verification (285pp sample, seed 20261206)",16,220,7.3,ال ترتبط->لا ترتبط; المغناطيس ي->المغناطيسي
+2376,"v2.3-final visual verification (285pp sample, seed 20261206)",111,659,16.8,خ طة->خطة; الأسا؟ي->الأساسي
+2383,"digital+rules v2.1 (calibration, 10pp visual)",43,400,10.8,منطقة Schulte مشوّهة بشدة (��)؛ ع؄ف؛ القط ۚي؛ تتمزق=تتميز
+2390,"v2.3-final visual verification (285pp sample, seed 20261206)",159,591,26.9,القط ۚي->القطني; غالبًالما->غالبًا ما
+2413,"v2.3-final visual verification (285pp sample, seed 20261206)",35,223,15.7,الط بي->الطبي; يىسمحتوى جيلاتي ۚي->محتوى جيلاتيني
+2414,"v2.3-final visual verification (285pp sample, seed 20261206)",40,276,14.5,يفى تداخلا جراحياىعمن المر7->من المرضى تداخلا جراحيا في 7; يعت؄فه->يعتبره
+2432,"digital+rules v2.1 (calibration, 10pp visual)",NA,NA,NA,EN website screenshots; tie psm6/psm3
+2435,"v2.3-final visual verification (285pp sample, seed 20261206)",115,398,28.9,اًل لتحام->الالتحام; اًلندماج->الاندماج
+2436,"v2.3-final visual verification (285pp sample, seed 20261206)",103,559,18.4,اًللتحام->الالتحام; التنكس ي->التنكسي
+2444,"v2.3-final visual verification (285pp sample, seed 20261206)",58,330,17.6,اًلنزًلق->الانزلاق; المغناطيس ي->المغناطيسي
+2445,"v2.3-final visual verification (285pp sample, seed 20261206)",69,479,14.4,اًلندماج->الاندماج; المش ي->المشي
+2446,"v2.3-final visual verification (285pp sample, seed 20261206)",46,321,14.3,ًل->لا; الحوض ي->الحوضي
+2458,"v2.3-final visual verification (285pp sample, seed 20261206)",53,373,14.2,ألحدث->لأحدث; استخ دام->استخدام
+2466,"v2.3-final visual verification (285pp sample, seed 20261206)",15,152,9.9,اًلستباقية->الاستباقية; الستير وئ يدية->الستيروئيدية
+2475,"v2.3-final visual verification (285pp sample, seed 20261206)",64,315,20.3,ال؄فوتين->البروتين; علياا->عليها
+2483,"v2.3-final visual verification (285pp sample, seed 20261206)",22,152,14.5,م؅فࢮي->مترقي; فإناا->فإنها
+2494,"v2.3-final visual verification (285pp sample, seed 20261206)",0,1,0.0,ZERO-ERROR 
+2504,"v2.3-final visual verification (285pp sample, seed 20261206)",65,323,20.1,ال݀جز->العجز; لكهاا->لكنها
+2517,"v2.3-final visual verification (285pp sample, seed 20261206)",35,285,12.3,يࢮتحت->تحت; ساقياا->ساقيها
+2523,"v2.3-final visual verification (285pp sample, seed 20261206)",22,194,11.3,فࢮي->الترقّي; العمود.الفقري->العمود الفقري
+2529,"v2.3-final visual verification (285pp sample, seed 20261206)",226,278,81.3,CATASTROPHIC الهىامل->العوامل; الإاؤهبت->المُؤهِبة
+2536,"v2.3-final visual verification (285pp sample, seed 20261206)",364,416,87.5,CATASTROPHIC الحضام->الحزام; الإاذوساث->المدورات
+2558,"v2.3-final visual verification (285pp sample, seed 20261206)",25,219,11.4,بيهاما->بينهما; عليام->عليهم
+2580,"v2.3-final visual verification (285pp sample, seed 20261206)",45,234,19.2,يعالسل النخا->السل النخاعي; ؅تصنيف ال فࢮي->تصنيف الترقّي (Rajasekaran)
+2583,"v2.3-final visual verification (285pp sample, seed 20261206)",44,210,21.0,فائدتاا->فائدتها; اان->كان
+2584,"v2.3-final visual verification (285pp sample, seed 20261206)",25,146,17.1,اًللتحام->الالتحام; المغناطيس ي->المغناطيسي
+2590,"v2.3-final visual verification (285pp sample, seed 20261206)",64,303,21.1,صورة الرنين المغناطيسي (displaced across sentences)->صورة الرنين المغناطيسي (in its own sentence)
+2595,"v2.3-final visual verification (285pp sample, seed 20261206)",65,399,16.3,التصوير بالرنين المغناطي (after هذهس()->التصوير بالرنين المغناطيسي
+2607,"v2.3-final visual verification (285pp sample, seed 20261206)",71,82,86.6,CATASTROPHIC الظماداث->الضمادات
+2612,"v2.3-final visual verification (285pp sample, seed 20261206)",319,379,84.2,CATASTROPHIC بشوجحن س ي الخفاعلي->بروتين سي التفاعلي
+2620,"v2.3-final visual verification (285pp sample, seed 20261206)",288,343,84.0,CATASTROPHIC 
+2624,"v2.3-final visual verification (285pp sample, seed 20261206)",44,433,10.2,Metthews وBolesta->Bolesta وMetthews
+2625,"v2.3-final visual verification (285pp sample, seed 20261206)",54,395,13.7,حالةAS->حالة AS; المغناطيس ي->المغناطيسي
+2642,"v2.3-final visual verification (285pp sample, seed 20261206)",35,298,11.7,بجرعة30->بجرعة 30; المغناطيس ي->المغناطيسي
+2649,"v2.3-final visual verification (285pp sample, seed 20261206)",11,129,8.5,متناظرة)(على->متناظرة (على; بالتكنيشيوم->بالتكنيسيوم
+2677,"v2.3-final visual verification (285pp sample, seed 20261206)",21,208,10.1,ال يلتحم->لا يلتحم; الأمامي ة->الأمامية
+2681,"v2.3-final visual verification (285pp sample, seed 20261206)",29,236,12.3,مًلءمة->ملاءمة; عًلجها؟->علاجها؟
+2688,"v2.3-final visual verification (285pp sample, seed 20261206)",57,356,16.0,شيوعاا->شيوعًا; متًلزمة->متلازمة
+2699,"v2.3-final visual verification (285pp sample, seed 20261206)",13,143,9.1,الوقو ف.->الوقوف.; يمش ي->يمشي
+2702,"v2.3-final visual verification (285pp sample, seed 20261206)",39,192,20.3,م يالن->ميلان; Pl->PI
+2729,"v2.3-final visual verification (285pp sample, seed 20261206)",55,275,20.0,الناܷجRisser->الناضج Risser; يڌالعلاج->العلاج
+2732,"v2.3-final visual verification (285pp sample, seed 20261206)",18,92,19.6,العلويSMA->العلوي SMA; الاث ۚي->الاثني
+2733,"v2.3-final visual verification (285pp sample, seed 20261206)",1,2,50.0,2723->(stray folio; only 2733 belongs on this page)
+2735,"v2.3-final visual verification (285pp sample, seed 20261206)",58,340,17.1,القط ۚي->القطني; الناܷج->الناضج
+2752,"v2.3-final visual verification (285pp sample, seed 20261206)",65,311,20.9,ت؅فاوح->تتراوح; أك؄فمن30->أكبر من 30
+2758,"v2.3-final visual verification (285pp sample, seed 20261206)",148,512,28.9,51 (بمقدار)->50; 41 (درجة)->40
+2759,"v2.3-final visual verification (285pp sample, seed 20261206)",78,351,22.2,71 %->70%; مقدا->مقدار
+2760,"v2.3-final visual verification (285pp sample, seed 20261206)",107,528,20.3,بنسبة111 %->بنسبة 100%; كوب51 - 61->كوب 50-60
+2762,"v2.3-final visual verification (285pp sample, seed 20261206)",115,450,25.6,81 (درجة)->80; مدى41.5->مدى 40.5
+2778,"digital+rules v2.1 (calibration, 10pp visual)",NA,NA,NA,EN website screenshots; ae6 captures 5 long paper titles (~85% words); psm6 wins
+2788,"v2.3-final visual verification (285pp sample, seed 20261206)",36,300,12.0,الألنشطة->الأنشطة; با لرنين->بالرنين
+2794,"digital+rules v2.1 (calibration, 10pp visual)",28,200,14.0,صفحة قصيرة؛ المامي؛ الشعة؛ بإ% جراء؛ اليسر/الطفال
+2794,"v2.3-final visual verification (285pp sample, seed 20261206)",33,162,20.4,المامي->الأمامي; الشكال22->الأشكال 22
+2795,"v2.3-final visual verification (285pp sample, seed 20261206)",22,212,10.4,الطفال->الأطفال; يشكل4 من%حالات->يشكل 4% من حالات
+2810,"digital+rules v2.1 (calibration, 10pp visual)",NA,NA,NA,EN website screenshots; tie (ae3 slightly cleaner)
+2813,"v2.3-final visual verification (285pp sample, seed 20261206)",60,360,16.7,بمقدار15->بمقدار 15; الص ور->الصور
+2827,"v2.3-final visual verification (285pp sample, seed 20261206)",24,263,9.1,DOUBTFUL تق فعات->تقفعات; الإصابة21% -4->الإصابة 4-21%
+2832,"v2.3-final visual verification (285pp sample, seed 20261206)",48,309,15.5,هيكليًالمن->هيكليًا من; الفقرةT2->الفقرة T2
+2837,"v2.3-final visual verification (285pp sample, seed 20261206)",61,577,10.6,المح وسب->المحوسب; الايسر->الأيسر
+242,rescue-OCR tesseract ara+eng psm3 --dpi 300 + normalize.py v2.4 (visual verification 2026-12-06),59,438,13.5,"RESCUED from CATASTROPHIC (Phase 3 before 100.0%, capped; denominator recount 438 vs Phase 3 799) — Body Arabic is largely recovered; errors concentrate in Latin garbles of short words (الفحص، الحركة، الحروق، القلب) and the 30mmHg unit (4 occurrences"
+251,rescue-OCR tesseract ara+eng psm3 --dpi 300 + normalize.py v2.4 (visual verification 2026-12-06),90,237,38.0,"RESCUED from CATASTROPHIC (Phase 3 before 100.0%, capped; denominator recount 237 vs Phase 3 284) — Worst page in this batch, driven by two things: (1) 18 of 33 figure-label words missing (only 12 present, 3 garbled: aya/dtl/الاخمصيةا) + 5 Roman nume"
+403,rescue-OCR tesseract ara+eng psm3 --dpi 300 + normalize.py v2.4 (visual verification 2026-12-06),11,73,15.1,"RESCUED from CATASTROPHIC (Phase 3 before 100.0%, capped; denominator recount 73 vs Phase 3 97) — Cleanest page for Arabic words: zero wrong, zero missing. All 11 errors are one merged token (هيموديناميكيًا+بضع across a line break) and 9 bullet-noi"
+409,rescue-OCR tesseract ara+eng psm3 --dpi 300 + normalize.py v2.4 (visual verification 2026-12-06),38,105,36.2,"RESCUED from CATASTROPHIC (Phase 3 before 100.0%, capped; denominator recount 105 vs Phase 3 119) — Body prose is nearly perfect (6 wrong words, 1 merged token). The rate is driven by (1) 12 of 16 figure-label words missing - only the diagram title s"
+556,rescue-OCR tesseract ara+eng psm3 --dpi 300 + normalize.py v2.4 (visual verification 2026-12-06),48,325,14.8,"RESCUED from CATASTROPHIC (Phase 3 before 87.3%, capped; denominator recount 325 vs Phase 3 424) — Both question stems and explanations recovered well. Missing: all 10 circled option numbers plus Q1 options 4-5 entirely (عدم الاستقرار الإنسي، عدم ال"
+581,rescue-OCR tesseract ara+eng psm3 --dpi 300 + normalize.py v2.4 (visual verification 2026-12-06),64,197,32.5,"RESCUED from CATASTROPHIC (Phase 3 before 84.7%, capped; denominator recount 197 vs Phase 3 137) — Only 2 words missing (section headers التصوير and العلاج). The rate is driven by the tiny figure-caption strip (10 of its 23 words garbled: خلقية، للم"
+849,rescue-OCR tesseract ara+eng psm3 --dpi 300 + normalize.py v2.4 (visual verification 2026-12-06),64,361,17.7,"RESCUED from CATASTROPHIC (Phase 3 before 89.9%, capped; denominator recount 361 vs Phase 3 476) — Two whole lines dropped by OCR: line 2 of the opening paragraph (20 words: القدرة على الحصول على صور كافية ... يدعمون التصوير) and the Figure-A captio"
+855,rescue-OCR tesseract ara+eng psm3 --dpi 300 + normalize.py v2.4 (visual verification 2026-12-06),63,231,27.3,"RESCUED from CATASTROPHIC (Phase 3 before 92.5%, capped; denominator recount 231 vs Phase 3 293) — Percentages systematically reversed/mangled (1-15% → 15-1/, 3-8% → 8-3/, 25-52% → 52-25/, 1.5-13% → 13-1.5/, 9.1% → 1, ~13% → -13/). Tail of the Figur"
+861,rescue-OCR tesseract ara+eng psm3 --dpi 300 + normalize.py v2.4 (visual verification 2026-12-06),47,345,13.6,"RESCUED from CATASTROPHIC (Phase 3 before 86.5%, capped; denominator recount 345 vs Phase 3 488) — The book itself prints odd tokens that the rescue reproduced correctly: option 2 really reads 'استمالة على عظم أعلى' and the last paragraph really con"
+942,rescue-OCR tesseract ara+eng psm3 --dpi 300 + normalize.py v2.4 (visual verification 2026-12-06),100,371,27.0,"RESCUED from CATASTROPHIC (Phase 3 before 90.4%, capped; denominator recount 371 vs Phase 3 470) — Worst page in batch by missing words (67): entire first line dropped (23 words: إذا كان الرد المغلق غير ناجح ... فحص مقطعي), entire Figure-A caption d"
+945,rescue-OCR tesseract ara+eng psm3 --dpi 300 + normalize.py v2.4 (visual verification 2026-12-06),14,112,12.5,"RESCUED from CATASTROPHIC (Phase 3 before 75.8%, capped; denominator recount 112 vs Phase 3 157) — Best page in batch. Only 3 wrong words; nearly all errors are merged tokens (4 tokens = 9 errors). 'gm\dl.14' vs image '14 gm\dl' is the same two toke"
+1005,rescue-OCR tesseract ara+eng psm3 --dpi 300 + normalize.py v2.4 (visual verification 2026-12-06),49,455,10.8,"RESCUED from CATASTROPHIC (Phase 3 before 59.2%, capped; denominator recount 455 vs Phase 3 471) — Best rate in batch (10.8%). Only 3 missing words — the green 'الاجابة الافضل 2' label. Damage is concentrated in Latin-name garbles (Sale, Gayl, 05, L"
+2162,rescue-OCR tesseract ara+eng psm3 --dpi 300 + normalize.py v2.4 (visual verification 2026-12-06),30,514,5.8,"RESCUED from CATASTROPHIC (Phase 3 before 75.7%, capped; denominator recount 514 vs Phase 3 576) — Two 'et al.' merges (Blizzard/Sung) plus one 3-way merge (A & B -> ARB) account for 7 merged errors; a spurious backslash after 'الاستجابة المرجعية 3'"
+2188,rescue-OCR tesseract ara+eng psm3 --dpi 300 + normalize.py v2.4 (visual verification 2026-12-06),43,373,11.5,"RESCUED from CATASTROPHIC (Phase 3 before 82.8%, capped; denominator recount 373 vs Phase 3 425) — Figure labels A/B/C under the X-ray/MRI images are lost and replaced by 4 hallucinated tokens (© 60 OB QA); the 'الإجابة 1' line is heavily garbled (1"
+2191,rescue-OCR tesseract ara+eng psm3 --dpi 300 + normalize.py v2.4 (visual verification 2026-12-06),48,482,10.0,"RESCUED from CATASTROPHIC (Phase 3 before 78.7%, capped; denominator recount 482 vs Phase 3 525) — Systematic token-gluing: tanween-ending words glue to the next word (مريضًا+عولجوا/خضعوا، سابقًا+لعملية، استقرارًا+في، نظرًا+لتعظم) and option numbers"
+2193,rescue-OCR tesseract ara+eng psm3 --dpi 300 + normalize.py v2.4 (visual verification 2026-12-06),67,500,13.4,"RESCUED from CATASTROPHIC (Phase 3 before 73.3%, capped; denominator recount 500 vs Phase 3 520) — Heavy token-gluing: parenthesised numbers glue to neighbours (مريضا)5.5%(أظهرت، ضغط)95(الخلفي، 2002)45، و+T2->و12.) and tanween words glue onward (ونظ"
+2198,rescue-OCR tesseract ara+eng psm3 --dpi 300 + normalize.py v2.4 (visual verification 2026-12-06),55,231,23.8,"RESCUED from CATASTROPHIC (Phase 3 before 72.9%, capped; denominator recount 231 vs Phase 3 295) — Bullet-slide page: every '•' bullet is OCR'd as '©'/'»'/'«'/'@' noise — 28 extra tokens, over half the errors. Content words are mostly right (15 wron"
+2529,rescue-OCR tesseract ara+eng psm3 --dpi 300 + normalize.py v2.4 (visual verification 2026-12-06),28,157,17.8,"RESCUED from CATASTROPHIC (Phase 3 before 81.3%, capped; denominator recount 157 vs Phase 3 278) — Bullet glyphs rendered as *, "", #, §, ©, ® at bullet positions treated as punctuation-only (not counted); only mid-line stray symbols counted as extra"
+2536,rescue-OCR tesseract ara+eng psm3 --dpi 300 + normalize.py v2.4 (visual verification 2026-12-06),30,267,11.2,"RESCUED from CATASTROPHIC (Phase 3 before 87.5%, capped; denominator recount 267 vs Phase 3 416) — Systematic: all three percentages garbled as digit strings (60%→9060, 75%→9675, 50%→9650) — the % sign read as digits; 'نجاح'→'clei' twice. Gray photo"
+2607,rescue-OCR tesseract ara+eng psm3 --dpi 300 + normalize.py v2.4 (visual verification 2026-12-06),15,66,22.7,"RESCUED from CATASTROPHIC (Phase 3 before 86.6%, capped; denominator recount 66 vs Phase 3 82) — Highest rate in this batch, driven entirely by the 8 missing figure labels (all legible single letters, none in the rescued text). Body text alone is "
+2612,rescue-OCR tesseract ara+eng psm3 --dpi 300 + normalize.py v2.4 (visual verification 2026-12-06),44,310,14.2,"RESCUED from CATASTROPHIC (Phase 3 before 84.2%, capped; denominator recount 310 vs Phase 3 379) — Systematic: Arabic-Indic digits/ranges garbled (٦→1, ٥-٢١→11-0, ٤-١١→١١١1-5, ٤ missing, ٧→all, ٥→Wo, ١→A\, ٤→/); 'سي'→'مي' three times; question codes"
+2620,rescue-OCR tesseract ara+eng psm3 --dpi 300 + normalize.py v2.4 (visual verification 2026-12-06),36,265,13.6,"RESCUED from CATASTROPHIC (Phase 3 before 84.0%, capped; denominator recount 265 vs Phase 3 343) — 'C7-T1' garbled twice (67-11, 07-11); 'استئصال'→'استتئصال' three times; camera icons beside the first heading read as spurious tokens '8«' and 'BOP'. "
