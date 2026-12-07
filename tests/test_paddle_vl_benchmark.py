@@ -106,7 +106,7 @@ def test_run_emits_aggregate_only_and_keeps_case_content_private(tmp_path, monke
             "stratum": "synthetic_other",
             "reference_text": "PRIVATE_REFERENCE_SENTINEL",
             "medication_names": ["PRIVATE_MEDICATION_SENTINEL"],
-        }) + "\\n",
+        }) + "\n",
         encoding="utf-8",
     )
 
