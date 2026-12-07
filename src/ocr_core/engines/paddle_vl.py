@@ -29,9 +29,15 @@ class PaddleOCRVL18Engine(OCREngine):
         self,
         device: str | None = None,
         restructure_pages: bool = False,
+        use_layout_deform: bool = True,
+        use_doc_orientation_classify: bool = True,
+        use_doc_unwarping: bool = True,
     ) -> None:
         self.device = device
         self.restructure_pages_enabled = bool(restructure_pages)
+        self.use_layout_deform = bool(use_layout_deform)
+        self.use_doc_orientation_classify = bool(use_doc_orientation_classify)
+        self.use_doc_unwarping = bool(use_doc_unwarping)
         self._pipeline = None
         self._import_error: str | None = None
 
@@ -145,7 +151,12 @@ class PaddleOCRVL18Engine(OCREngine):
 
         try:
             pipeline = self._get_pipeline()
-            pages = list(pipeline.predict(str(path)))
+            pages = list(pipeline.predict(
+                str(path),
+                use_layout_deform=self.use_layout_deform,
+                use_doc_orientation_classify=self.use_doc_orientation_classify,
+                use_doc_unwarping=self.use_doc_unwarping,
+            ))
             if not pages:
                 return OCRResult(
                     engine=self.name,
