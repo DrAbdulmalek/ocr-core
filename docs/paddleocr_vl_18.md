@@ -30,7 +30,11 @@ Python 3.9+ and PaddleX 3.8.x.
 ```python
 from ocr_core.engines.paddle_vl import PaddleOCRVL18Engine
 
-engine = PaddleOCRVL18Engine()  # pipeline/model loading is lazy
+engine = PaddleOCRVL18Engine(
+    use_layout_deform=True,
+    use_doc_orientation_classify=True,
+    use_doc_unwarping=True,
+)  # pipeline/model loading is lazy
 result = engine.process_image("document.png")
 
 if result.ok:
@@ -57,10 +61,15 @@ pages than requested. Split or render a PDF explicitly if a page cap is needed.
   for offline operation.
 - No document is sent to a remote OCR API by this adapter. Inference is through
   the local PaddleOCR runtime configured by the user.
-- The full VL-1.8 pipeline is resource-intensive. Upstream high-stability
-  deployment uses a VLM server that requires an NVIDIA GPU; the CPU HPS base
-  does not remove that VLM GPU requirement. CPU-only operation must be
-  benchmarked independently and is not promised by this adapter.
+- Upstream documents x64 CPU inference as supported through the manual
+  PaddlePaddle or Transformers paths. The high-performance serving (HPS)
+  deployment is a separate NVIDIA-GPU-only option; do not confuse that serving
+  architecture with the local CPU inference path.
+- CPU support does not guarantee acceptable speed or memory use on every
+  processor. Benchmark the full pipeline on the target machine before use.
+- Page correction is enabled by default in this adapter: layout deformation,
+  document orientation classification, and document unwarping. These options
+  can be disabled through the constructor for controlled comparisons.
 
 ## Output contract
 
