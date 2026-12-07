@@ -11,13 +11,16 @@ from __future__ import annotations
 import argparse
 import json
 import re
-import resource
+try:
+    import resource
+except ImportError:  # pragma: no cover - Windows
+    resource = None
 import statistics
 import sys
 import time
 import unicodedata
 from pathlib import Path
-from typing import Any, Iterable
+from typing import Any
 
 # Import after CLI parsing so --help works without optional PaddleOCR dependencies.
 def normalize_arabic(value: str) -> str:
@@ -142,7 +145,6 @@ def run(manifest: Path, output: Path | None, device: str | None) -> dict[str, An
         predicted_labels = [str(b.get("block_label", "")) for b in predicted_blocks
                             if b.get("block_label") is not None]
         expected_labels = [str(x) for x in case.get("expected_block_labels", [])]
-        p, r = _precision_recall(expected_labels, predicted_labels)
         # Accumulate micro counts so empty expected/predicted sets are well-defined.
         exp_set, pred_set = set(expected_labels), set(predicted_labels)
         label_tp += len(exp_set & pred_set)
@@ -177,9 +179,6 @@ def run(manifest: Path, output: Path | None, device: str | None) -> dict[str, An
 
     precision = label_tp / (label_tp + label_fp) if label_tp + label_fp else None
     recall = label_tp / (label_tp + label_fn) if label_tp + label_fn else None
-    # A conservative unsupported-token proxy, not a semantic hallucination detector.
-    unsupported_proxy = mean([1.0 - min(1.0, error_rate(c.get("reference_text", ""),
-                                "") if False else 0.0) for c in []])
     report = {
         "schema_version": 1,
         "engine": "paddleocr-vl-1.8",
@@ -201,8 +200,8 @@ def run(manifest: Path, output: Path | None, device: str | None) -> dict[str, An
         "dose_unit_items": dose_total,
         "latency_seconds_mean": mean(latencies),
         "latency_seconds_median": statistics.median(latencies) if latencies else None,
-        "peak_rss_platform_units": resource.getrusage(resource.RUSAGE_SELF).ru_maxrss,
-        "peak_rss_unit_note": "bytes on macOS; KiB on Linux",
+        "peak_rss_platform_units": resource.getrusage(resource.RUSAGE_SELF).ru_maxrss if resource else None,
+        "peak_rss_unit_note": "bytes on macOS; KiB on Linux; unavailable on this platform" if resource else "unavailable",
         "device_requested": device or "runtime default",
         "normalization": "NFKC; remove Arabic harakat/tatweel; normalize alef variants, alef-maqsura, hamza carriers; collapse whitespace; CER ignores spaces",
         "limitations": [
