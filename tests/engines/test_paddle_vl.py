@@ -60,8 +60,13 @@ def test_process_image_uses_v18_and_preserves_structured_metadata(tmp_path, monk
         def __init__(self, **kwargs):
             assert kwargs == {"pipeline_version": "v1.8"}
 
-        def predict(self, path):
+        def predict(self, path, **kwargs):
             assert path == str(image)
+            assert kwargs == {
+                "use_layout_deform": True,
+                "use_doc_orientation_classify": True,
+                "use_doc_unwarping": True,
+            }
             return [FakePage(
                 {"markdown_texts": ["# تقرير", "نص اصطناعي"]},
                 {"parsing_res_list": [
@@ -91,7 +96,8 @@ def test_pdf_restructuring_is_opt_in(tmp_path, monkeypatch):
         def __init__(self, **kwargs):
             pass
 
-        def predict(self, path):
+        def predict(self, path, **kwargs):
+            assert kwargs["use_layout_deform"] is True
             return [FakePage({"text": "صفحة 1"}), FakePage({"text": "صفحة 2"})]
 
         def restructure_pages(self, pages):
