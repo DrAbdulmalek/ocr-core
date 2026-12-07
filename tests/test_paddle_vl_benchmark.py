@@ -34,3 +34,46 @@ def test_exact_medication_and_dose_checks_are_separate():
 def test_label_precision_recall_empty_and_nonempty():
     assert MODULE._precision_recall(["title", "table"], ["title"]) == (1.0, 0.5)
     assert MODULE._precision_recall([], []) == (1.0, 1.0)
+
+
+def test_manifest_rejects_unbounded_batches_and_unapproved_strata(tmp_path):
+    manifest = tmp_path / "manifest.jsonl"
+    manifest.write_text(
+        '{"path":"a.png","stratum":"synthetic_other","reference_text":"x"}\\n'
+        '{"path":"b.png","stratum":"patient_name_or_identifier","reference_text":"y"}\\n',
+        encoding="utf-8",
+    )
+    try:
+        MODULE._load_manifest(manifest)
+    except ValueError as exc:
+        assert "unsupported stratum category" in str(exc)
+    else:
+        raise AssertionError("unapproved stratum must be rejected")
+
+    manifest.write_text(
+        "".join(
+            '{"path":"case-%02d.png","stratum":"synthetic_other","reference_text":"x"}\\n' % i
+            for i in range(34)
+        ),
+        encoding="utf-8",
+    )
+    try:
+        MODULE._load_manifest(manifest)
+    except ValueError as exc:
+        assert "limit of 33" in str(exc)
+    else:
+        raise AssertionError("more than 33 cases must be rejected")
+
+
+def test_manifest_rejects_non_image_extensions(tmp_path):
+    manifest = tmp_path / "manifest.jsonl"
+    manifest.write_text(
+        '{"path":"payload.txt","stratum":"synthetic_other","reference_text":"x"}\\n',
+        encoding="utf-8",
+    )
+    try:
+        MODULE._load_manifest(manifest)
+    except ValueError as exc:
+        assert "unsupported file extension" in str(exc)
+    else:
+        raise AssertionError("non-image extension must be rejected")
