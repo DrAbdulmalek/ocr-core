@@ -84,7 +84,15 @@ def _exact_phrase_rate(expected: list[str], text: str) -> tuple[int, int]:
     return hits, len(expected)
 
 
-def _load_manifest(path: Path) -> list[dict[str, Any]]:
+ALLOWED_STRATA = {
+    "arabic_printed", "arabic_english_mixed", "tables_medication_schedules",
+    "rotated_skewed_photographed", "arabic_handwriting_exploratory",
+    "synthetic_other", "licensed_public_other",
+}
+ALLOWED_SUFFIXES = {".png", ".jpg", ".jpeg", ".tif", ".tiff", ".bmp", ".webp", ".pdf"}
+
+
+def _load_manifest(path: Path, *, max_cases: int = 33) -> list[dict[str, Any]]:
     rows = []
     with path.open("r", encoding="utf-8") as handle:
         for line_no, line in enumerate(handle, 1):
@@ -98,17 +106,25 @@ def _load_manifest(path: Path) -> list[dict[str, Any]]:
                 raise ValueError(f"manifest line {line_no} must contain a string path")
             if not isinstance(item.get("reference_text", ""), str):
                 raise ValueError(f"manifest line {line_no}: reference_text must be a string")
+            stratum = item.get("stratum", "synthetic_other")
+            if stratum not in ALLOWED_STRATA:
+                raise ValueError(f"manifest line {line_no}: unsupported stratum category")
+            suffix = Path(item["path"]).suffix.lower()
+            if suffix not in ALLOWED_SUFFIXES:
+                raise ValueError(f"manifest line {line_no}: unsupported file extension")
             rows.append(item)
+            if len(rows) > max_cases:
+                raise ValueError(f"manifest exceeds the per-run limit of {max_cases} cases")
     if not rows:
         raise ValueError("manifest contains no cases")
     return rows
 
 
-def run(manifest: Path, output: Path | None, device: str | None) -> dict[str, Any]:
+def run(manifest: Path, output: Path | None, device: str | None, max_cases: int = 33) -> dict[str, Any]:
     # The optional runtime is loaded only when an actual benchmark is requested.
     from ocr_core.engines.paddle_vl import PaddleOCRVL18Engine
 
-    cases = _load_manifest(manifest)
+    cases = _load_manifest(manifest, max_cases=max_cases)
     engine = PaddleOCRVL18Engine(device=device)
     cer_values: list[float] = []
     wer_values: list[float] = []
@@ -135,7 +151,7 @@ def run(manifest: Path, output: Path | None, device: str | None) -> dict[str, An
         reference = case.get("reference_text", "")
         cer_values.append(error_rate(reference, hypothesis))
         wer_values.append(error_rate(reference, hypothesis, words=True))
-        stratum = str(case.get("stratum", "unspecified"))
+        stratum = case.get("stratum", "synthetic_other")
         strata[stratum] = strata.get(stratum, 0) + 1
 
         predicted_blocks = [
@@ -203,6 +219,7 @@ def run(manifest: Path, output: Path | None, device: str | None) -> dict[str, An
         "peak_rss_platform_units": resource.getrusage(resource.RUSAGE_SELF).ru_maxrss if resource else None,
         "peak_rss_unit_note": "bytes on macOS; KiB on Linux; unavailable on this platform" if resource else "unavailable",
         "device_requested": device or "runtime default",
+        "max_cases_per_run": max_cases,
         "normalization": "NFKC; remove Arabic harakat/tatweel; normalize alef variants, alef-maqsura, hamza carriers; collapse whitespace; CER ignores spaces",
         "limitations": [
             "No raw text, image bytes, paths, or case identifiers are emitted.",
@@ -216,7 +233,9 @@ def run(manifest: Path, output: Path | None, device: str | None) -> dict[str, An
     serialized = json.dumps(report, ensure_ascii=False, indent=2, sort_keys=True) + "\n"
     if output:
         output.parent.mkdir(parents=True, exist_ok=True)
-        output.write_text(serialized, encoding="utf-8")
+        # Exclusive creation prevents accidental replacement of prior reports.
+        with output.open("x", encoding="utf-8") as handle:
+            handle.write(serialized)
     print(serialized, end="")
     return report
 
@@ -225,10 +244,12 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--manifest", type=Path, required=True)
     parser.add_argument("--output", type=Path, help="aggregate JSON output; must not be inside a public dataset folder")
-    parser.add_argument("--device", help="Paddle device selector; omitted means runtime default")
+    parser.add_argument("--device", choices=("cpu", "gpu", "gpu:0", "gpu:1", "xpu", "npu"), help="Paddle device selector; omitted means runtime default")
+    parser.add_argument("--max-cases", type=int, default=33, choices=range(1, 34),
+                        help="maximum cases in this run (default: 33)")
     args = parser.parse_args()
     try:
-        run(args.manifest, args.output, args.device)
+        run(args.manifest, args.output, args.device, args.max_cases)
     except Exception as exc:
         # Never echo exception text: it may contain local paths or document-derived content.
         print(f"benchmark failed ({type(exc).__name__}); details suppressed for privacy", file=sys.stderr)
