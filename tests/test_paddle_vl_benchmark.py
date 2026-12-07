@@ -77,3 +77,16 @@ def test_manifest_rejects_non_image_extensions(tmp_path):
         assert "unsupported file extension" in str(exc)
     else:
         raise AssertionError("non-image extension must be rejected")
+
+
+def test_case_paths_cannot_escape_manifest_directory(tmp_path):
+    manifest = tmp_path / "corpus" / "manifest.jsonl"
+    manifest.parent.mkdir()
+    outside = tmp_path / "outside.png"
+    outside.write_bytes(b"synthetic")
+    try:
+        MODULE._resolve_case_path(manifest, "../outside.png")
+    except ValueError as exc:
+        assert "escapes the manifest directory" in str(exc)
+    else:
+        raise AssertionError("path traversal must be rejected")
