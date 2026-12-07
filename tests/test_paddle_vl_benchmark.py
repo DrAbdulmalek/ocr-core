@@ -39,8 +39,8 @@ def test_label_precision_recall_empty_and_nonempty():
 def test_manifest_rejects_unbounded_batches_and_unapproved_strata(tmp_path):
     manifest = tmp_path / "manifest.jsonl"
     manifest.write_text(
-        '{"path":"a.png","stratum":"synthetic_other","reference_text":"x"}\\n'
-        '{"path":"b.png","stratum":"patient_name_or_identifier","reference_text":"y"}\\n',
+        '{"path":"a.png","stratum":"synthetic_other","reference_text":"x"}\n'
+        '{"path":"b.png","stratum":"patient_name_or_identifier","reference_text":"y"}\n',
         encoding="utf-8",
     )
     try:
@@ -52,7 +52,7 @@ def test_manifest_rejects_unbounded_batches_and_unapproved_strata(tmp_path):
 
     manifest.write_text(
         "".join(
-            '{"path":"case-%02d.png","stratum":"synthetic_other","reference_text":"x"}\\n' % i
+            '{"path":"case-%02d.png","stratum":"synthetic_other","reference_text":"x"}\n' % i
             for i in range(34)
         ),
         encoding="utf-8",
@@ -68,7 +68,7 @@ def test_manifest_rejects_unbounded_batches_and_unapproved_strata(tmp_path):
 def test_manifest_rejects_non_image_extensions(tmp_path):
     manifest = tmp_path / "manifest.jsonl"
     manifest.write_text(
-        '{"path":"payload.txt","stratum":"synthetic_other","reference_text":"x"}\\n',
+        '{"path":"payload.txt","stratum":"synthetic_other","reference_text":"x"}\n',
         encoding="utf-8",
     )
     try:
