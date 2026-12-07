@@ -15,8 +15,7 @@ python scripts/benchmark_paddle_vl.py --manifest /private/local-corpus/manifest.
   --output /private/local-corpus/aggregate-results.json
 ```
 
-The runner reads image/PDF paths relative to the manifest. It performs inference
-locally and emits only aggregate JSON. It never writes OCR text, images, case
+The runner reads image/PDF paths relative to the manifest. Each run is capped at 33 cases (the default and maximum); use separate, independently reviewed batches for larger corpora. Only allowlisted stratum labels are accepted, and only image/PDF extensions are permitted. The optional device selector is constrained to known Paddle targets. The output file is created exclusively and an existing report is never overwritten. The runner emits only aggregate JSON. It never writes OCR text, images, case
 identifiers, source paths, or exception messages to logs/results. Keep both the
 manifest and aggregate output outside the repository unless the data owner has
 explicitly approved publishing the aggregate. Do not commit patient data,
@@ -30,8 +29,12 @@ One JSON object per line:
 {"path":"synthetic/page-001.png","stratum":"arabic_printed","reference_text":"نص اصطناعي","expected_block_labels":["title","text"],"expected_reading_order":["title","text"],"medication_names":["دواء افتراضي"],"dose_units":["5 mg"],"expected_table_cells":[]}
 ```
 
-Optional fields: `expected_block_labels`, `expected_reading_order`,
-`medication_names`, `dose_units`, and `expected_table_cells`. References
+Allowed `stratum` values: `arabic_printed`, `arabic_english_mixed`,
+`tables_medication_schedules`, `rotated_skewed_photographed`,
+`arabic_handwriting_exploratory`, `synthetic_other`, and
+`licensed_public_other`. Optional fields: `expected_block_labels`,
+`expected_reading_order`, `medication_names`, `dose_units`, and
+`expected_table_cells`. References
 and annotations remain local and are held in memory only. Do not include
 identifiers or patient metadata in the manifest.
 
