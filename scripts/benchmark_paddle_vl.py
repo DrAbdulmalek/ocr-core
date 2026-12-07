@@ -120,6 +120,16 @@ def _load_manifest(path: Path, *, max_cases: int = 33) -> list[dict[str, Any]]:
     return rows
 
 
+def _resolve_case_path(manifest: Path, relative_path: str) -> Path:
+    root = manifest.parent.resolve()
+    source = (root / relative_path).resolve()
+    try:
+        source.relative_to(root)
+    except ValueError as exc:
+        raise ValueError("case path escapes the manifest directory") from exc
+    return source
+
+
 def run(manifest: Path, output: Path | None, device: str | None, max_cases: int = 33) -> dict[str, Any]:
     # The optional runtime is loaded only when an actual benchmark is requested.
     from ocr_core.engines.paddle_vl import PaddleOCRVL18Engine
@@ -138,7 +148,7 @@ def run(manifest: Path, output: Path | None, device: str | None, max_cases: int 
     strata: dict[str, int] = {}
 
     for case in cases:
-        source = (manifest.parent / case["path"]).resolve()
+        source = _resolve_case_path(manifest, case["path"])
         started = time.perf_counter()
         result = engine.process_pdf(source) if source.suffix.lower() == ".pdf" else engine.process_image(source)
         elapsed = time.perf_counter() - started
