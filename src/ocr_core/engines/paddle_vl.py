@@ -153,6 +153,7 @@ class PaddleOCRVL18Engine(OCREngine):
                     processing_time=time.perf_counter() - started,
                     pages=0,
                 )
+            did_restructure = False
             if (
                 is_pdf
                 and self.restructure_pages_enabled
@@ -164,6 +165,7 @@ class PaddleOCRVL18Engine(OCREngine):
                         "Installed PaddleOCR pipeline does not expose restructure_pages()."
                     )
                 pages = list(restructure(pages))
+                did_restructure = True
 
             page_texts: list[str] = []
             page_meta: list[dict[str, Any]] = []
@@ -201,9 +203,7 @@ class PaddleOCRVL18Engine(OCREngine):
                     "pipeline_version": "v1.8",
                     "output_format": "markdown",
                     "confidence_status": "unknown",
-                    "restructure_pages": bool(
-                        is_pdf and self.restructure_pages_enabled and len(pages) > 1
-                    ),
+                    "restructure_pages": did_restructure,
                     "page_results": page_meta,
                 },
             )
