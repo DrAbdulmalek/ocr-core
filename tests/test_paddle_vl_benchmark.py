@@ -90,3 +90,48 @@ def test_case_paths_cannot_escape_manifest_directory(tmp_path):
         assert "escapes the manifest directory" in str(exc)
     else:
         raise AssertionError("path traversal must be rejected")
+
+
+def test_run_emits_aggregate_only_and_keeps_case_content_private(tmp_path, monkeypatch, capsys):
+    import json
+    from types import SimpleNamespace
+    import ocr_core.engines.paddle_vl as paddle_vl
+
+    image = tmp_path / "PRIVATE_PATH_SENTINEL.png"
+    image.write_bytes(b"synthetic-image-placeholder")
+    manifest = tmp_path / "manifest.jsonl"
+    manifest.write_text(
+        json.dumps({
+            "path": image.name,
+            "stratum": "synthetic_other",
+            "reference_text": "PRIVATE_REFERENCE_SENTINEL",
+            "medication_names": ["PRIVATE_MEDICATION_SENTINEL"],
+        }) + "\\n",
+        encoding="utf-8",
+    )
+
+    class FakeEngine:
+        def __init__(self, device=None):
+            pass
+
+        def process_image(self, path):
+            return SimpleNamespace(
+                ok=True,
+                text="PRIVATE_OCR_SENTINEL",
+                meta={"page_results": []},
+            )
+
+    monkeypatch.setattr(paddle_vl, "PaddleOCRVL18Engine", FakeEngine)
+    output = tmp_path / "aggregate.json"
+    MODULE.run(manifest, output, None)
+    stdout = capsys.readouterr().out
+    report_text = output.read_text(encoding="utf-8")
+    for secret in (
+        "PRIVATE_PATH_SENTINEL",
+        "PRIVATE_REFERENCE_SENTINEL",
+        "PRIVATE_MEDICATION_SENTINEL",
+        "PRIVATE_OCR_SENTINEL",
+    ):
+        assert secret not in stdout
+        assert secret not in report_text
+    assert '"cases_succeeded": 1' in stdout
