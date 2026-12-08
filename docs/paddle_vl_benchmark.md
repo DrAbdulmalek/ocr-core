@@ -11,7 +11,8 @@ dedicated environment (do not combine with the legacy `[paddle]` extra):
 
 ```bash
 pip install -e ".[paddle-vl,dev]"
-python scripts/benchmark_paddle_vl.py --manifest /private/local-corpus/manifest.jsonl \
+python scripts/benchmark_paddle_vl.py --engine paddle-vl \
+  --manifest /private/local-corpus/manifest.jsonl \
   --output /private/local-corpus/aggregate-results.json
 ```
 
@@ -20,6 +21,27 @@ identifiers, source paths, or exception messages to logs/results. Keep both the
 manifest and aggregate output outside the repository unless the data owner has
 explicitly approved publishing the aggregate. Do not commit patient data,
 prescription images, private manifests, or per-case outputs.
+
+## Engine comparisons
+
+The same manifest can be replayed against the OCR-Core engines:
+
+- `paddle-vl`: PaddleOCR-VL 1.8; install the isolated `[paddle-vl]` extra.
+- `paddle-legacy`: existing PaddleOCR 2.x adapter; install `[paddle]` (pinned below 3.x).
+- `easyocr`: existing EasyOCR adapter; install `[easyocr]`.
+- `tesseract`: existing Tesseract adapter; install `[tesseract]` and the system Tesseract binary.
+
+Select with `--engine`; the default is `paddle-vl`. The harness does not install
+these optional engines or download weights itself. Stage required model assets
+before an offline run. Tesseract is CPU-only here; Paddle legacy and EasyOCR
+accept CPU/GPU selection. Structure-specific layout metrics may be unavailable
+for text-only baseline engines and are not evidence of a zero-quality result.
+
+For a defensible comparison, replay the exact same files and references, keep
+language settings and PDF rasterization/DPI aligned where possible, record each
+engine's actual runtime/model versions, and report per-stratum results separately.
+Different preprocessing defaults and model training data remain confounders;
+this harness does not claim a perfectly controlled cross-engine experiment.
 
 ## JSONL manifest
 
