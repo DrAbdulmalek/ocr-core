@@ -236,7 +236,7 @@ def run(
         label_fn += len(exp_set - pred_set)
 
         expected_order = [str(x) for x in case.get("expected_reading_order", [])]
-        if expected_order:
+        if expected_order and predicted_blocks:
             actual_order = [str(b.get("block_label", "")) for b in
                             sorted(predicted_blocks, key=lambda x: x.get("block_order", 10**9))]
             order_correct += int(_reading_order_matches(expected_order, actual_order))
