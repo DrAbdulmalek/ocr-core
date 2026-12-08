@@ -111,6 +111,8 @@ def test_run_emits_aggregate_only_and_keeps_case_content_private(tmp_path, monke
     )
 
     class FakeEngine:
+        name = "paddleocr-vl-1.8"
+
         def __init__(self, device=None):
             pass
 
