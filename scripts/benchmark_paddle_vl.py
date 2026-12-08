@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Privacy-safe local benchmark runner for PaddleOCR-VL-1.8.
+"""Privacy-safe local multi-engine OCR-Core benchmark runner.
 
 Manifest JSONL fields: path, reference_text, optional stratum, expected_block_labels,
 expected_reading_order, medication_names, dose_units, expected_table_cells.
@@ -198,8 +198,16 @@ def run(
     dose_hits = dose_total = 0
     failed = 0
     strata: dict[str, int] = {}
+    stratum_metrics: dict[str, dict[str, Any]] = {}
 
     for case in cases:
+        stratum = case.get("stratum", "synthetic_other")
+        stats = stratum_metrics.setdefault(stratum, {
+            "cases_total": 0, "cases_succeeded": 0, "cases_failed": 0,
+            "cer": [], "wer": [], "medication_hits": 0,
+            "medication_items": 0, "dose_hits": 0, "dose_items": 0,
+        })
+        stats["cases_total"] += 1
         source = _resolve_case_path(manifest, case["path"])
         started = time.perf_counter()
         result = engine.process_pdf(source) if source.suffix.lower() == ".pdf" else engine.process_image(source)
@@ -207,14 +215,19 @@ def run(
         latencies.append(elapsed)
         if not result.ok:
             failed += 1
+            stats["cases_failed"] += 1
             continue
 
+        stats["cases_succeeded"] += 1
+        strata[stratum] = strata.get(stratum, 0) + 1
         hypothesis = result.text or ""
         reference = case.get("reference_text", "")
-        cer_values.append(error_rate(reference, hypothesis))
-        wer_values.append(error_rate(reference, hypothesis, words=True))
-        stratum = case.get("stratum", "synthetic_other")
-        strata[stratum] = strata.get(stratum, 0) + 1
+        cer = error_rate(reference, hypothesis)
+        wer = error_rate(reference, hypothesis, words=True)
+        cer_values.append(cer)
+        wer_values.append(wer)
+        stats["cer"].append(cer)
+        stats["wer"].append(wer)
 
         result_meta = result.meta if isinstance(result.meta, dict) else {}
         page_results = result_meta.get("page_results", [])
@@ -254,15 +267,39 @@ def run(
         hits, total = _exact_phrase_rate([str(x) for x in case.get("medication_names", [])], hypothesis)
         medication_hits += hits
         medication_total += total
+        stats["medication_hits"] += hits
+        stats["medication_items"] += total
         hits, total = _exact_phrase_rate([str(x) for x in case.get("dose_units", [])], hypothesis)
         dose_hits += hits
         dose_total += total
+        stats["dose_hits"] += hits
+        stats["dose_items"] += total
 
     def mean(values: list[float]) -> float | None:
         return statistics.fmean(values) if values else None
 
     precision = label_tp / (label_tp + label_fp) if label_tp + label_fp else None
     recall = label_tp / (label_tp + label_fn) if label_tp + label_fn else None
+    per_stratum = {
+        name: {
+            "cases_total": values["cases_total"],
+            "cases_succeeded": values["cases_succeeded"],
+            "cases_failed": values["cases_failed"],
+            "cer_mean": mean(values["cer"]),
+            "wer_mean": mean(values["wer"]),
+            "medication_name_exact_accuracy": (
+                values["medication_hits"] / values["medication_items"]
+                if values["medication_items"] else None
+            ),
+            "medication_name_items": values["medication_items"],
+            "dose_unit_exact_accuracy": (
+                values["dose_hits"] / values["dose_items"]
+                if values["dose_items"] else None
+            ),
+            "dose_unit_items": values["dose_items"],
+        }
+        for name, values in sorted(stratum_metrics.items())
+    }
     report = {
         "schema_version": 1,
         "engine": engine.name,
@@ -271,6 +308,7 @@ def run(
         "cases_succeeded": len(cases) - failed,
         "cases_failed": failed,
         "strata_succeeded": strata,
+        "per_stratum": per_stratum,
         "cer_mean": mean(cer_values),
         "wer_mean": mean(wer_values),
         "block_label_precision_micro": precision,
