@@ -78,9 +78,15 @@ def _markdown_table_cells(text: str) -> list[str]:
 
 
 def _exact_phrase_rate(expected: list[str], text: str) -> tuple[int, int]:
+    """Count whole-token phrase matches; avoid 5 mg matching 15 mg or 50 mg."""
     normalized_text = normalize_arabic(text)
-    hits = sum(bool(normalize_arabic(item)) and
-               normalize_arabic(item) in normalized_text for item in expected)
+    hits = 0
+    for item in expected:
+        phrase = normalize_arabic(item)
+        if not phrase:
+            continue
+        pattern = rf"(?<![\\w/]){re.escape(phrase)}(?![\\w/])"
+        hits += int(re.search(pattern, normalized_text, flags=re.IGNORECASE) is not None)
     return hits, len(expected)
 
 
@@ -102,11 +108,27 @@ def _load_manifest(path: Path, *, max_cases: int = 33) -> list[dict[str, Any]]:
                 item = json.loads(line)
             except json.JSONDecodeError as exc:
                 raise ValueError(f"invalid JSONL at line {line_no}") from exc
-            if not isinstance(item, dict) or not isinstance(item.get("path"), str):
-                raise ValueError(f"manifest line {line_no} must contain a string path")
+            allowed_keys = {
+                "path", "reference_text", "stratum", "expected_block_labels",
+                "expected_reading_order", "medication_names", "dose_units",
+                "expected_table_cells",
+            }
+            if not isinstance(item, dict) or set(item) - allowed_keys:
+                raise ValueError(f"manifest line {line_no}: unsupported manifest fields")
+            if not isinstance(item.get("path"), str) or not item["path"].strip():
+                raise ValueError(f"manifest line {line_no} must contain a non-empty string path")
+            if Path(item["path"]).is_absolute():
+                raise ValueError(f"manifest line {line_no}: paths must be relative")
             if not isinstance(item.get("reference_text", ""), str):
                 raise ValueError(f"manifest line {line_no}: reference_text must be a string")
+            for field in ("expected_block_labels", "expected_reading_order",
+                          "medication_names", "dose_units", "expected_table_cells"):
+                value = item.get(field, [])
+                if not isinstance(value, list) or any(not isinstance(v, str) for v in value):
+                    raise ValueError(f"manifest line {line_no}: {field} must be a list of strings")
             stratum = item.get("stratum", "synthetic_other")
+            if not isinstance(stratum, str):
+                raise ValueError(f"manifest line {line_no}: invalid stratum category")
             if stratum not in ALLOWED_STRATA:
                 raise ValueError(f"manifest line {line_no}: unsupported stratum category")
             suffix = Path(item["path"]).suffix.lower()
@@ -164,9 +186,15 @@ def run(manifest: Path, output: Path | None, device: str | None, max_cases: int 
         stratum = case.get("stratum", "synthetic_other")
         strata[stratum] = strata.get(stratum, 0) + 1
 
+        result_meta = result.meta if isinstance(result.meta, dict) else {}
+        page_results = result_meta.get("page_results", [])
+        if not isinstance(page_results, list):
+            page_results = []
         predicted_blocks = [
-            block for page in result.meta.get("page_results", [])
-            for block in page.get("layout_blocks", [])
+            block
+            for page in page_results if isinstance(page, dict)
+            for block in (page.get("layout_blocks", []) if isinstance(page.get("layout_blocks", []), list) else [])
+            if isinstance(block, dict)
         ]
         predicted_labels = [str(b.get("block_label", "")) for b in predicted_blocks
                             if b.get("block_label") is not None]
@@ -181,7 +209,7 @@ def run(manifest: Path, output: Path | None, device: str | None, max_cases: int 
         if expected_order:
             actual_order = [str(b.get("block_label", "")) for b in
                             sorted(predicted_blocks, key=lambda x: x.get("block_order", 10**9))]
-            order_correct += int(actual_order[:len(expected_order)] == expected_order)
+            order_correct += int(actual_order == expected_order)
             order_total += 1
 
         expected_cells = [normalize_arabic(str(x)) for x in case.get("expected_table_cells", [])]
