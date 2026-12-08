@@ -183,3 +183,9 @@ def test_engine_factory_rejects_unsupported_device_combinations():
             pass
         else:
             raise AssertionError("unsupported engine/device pair must be rejected")
+
+
+def test_structure_metrics_are_not_required_from_text_only_engines():
+    # Text-only baselines expose no layout blocks; structural support is N/A,
+    # not a measured zero-accuracy result.
+    assert MODULE._reading_order_matches([], [])
