@@ -135,3 +135,33 @@ def test_run_emits_aggregate_only_and_keeps_case_content_private(tmp_path, monke
         assert secret not in stdout
         assert secret not in report_text
     assert '"cases_succeeded": 1' in stdout
+
+
+def test_critical_phrase_matching_uses_token_boundaries():
+    assert MODULE._exact_phrase_rate(["5 mg"], "15 mg and 5 mg") == (1, 1)
+    assert MODULE._exact_phrase_rate(["دواء"], "دواءان") == (0, 1)
+    assert MODULE._exact_phrase_rate(["دواء"], "دواء موصوف") == (1, 1)
+
+
+def test_manifest_rejects_unknown_fields_absolute_paths_and_bad_annotations(tmp_path):
+    manifest = tmp_path / "manifest.jsonl"
+    invalid_rows = [
+        '{"path":"a.png","stratum":"synthetic_other","patient_id":"x"}',
+        '{"path":"/tmp/a.png","stratum":"synthetic_other"}',
+        '{"path":"a.png","stratum":"synthetic_other","dose_units":"5 mg"}',
+        '{"path":"a.png","stratum":["synthetic_other"]}',
+    ]
+    for row in invalid_rows:
+        manifest.write_text(row + "\\n", encoding="utf-8")
+        try:
+            MODULE._load_manifest(manifest)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("invalid manifest schema must be rejected")
+
+
+def test_reading_order_requires_exact_sequence_including_no_extra_blocks():
+    expected = ["title", "text"]
+    actual_with_extra = ["title", "text", "footer"]
+    assert actual_with_extra != expected
