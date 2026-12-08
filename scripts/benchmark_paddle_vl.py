@@ -156,12 +156,38 @@ def _resolve_case_path(manifest: Path, relative_path: str) -> Path:
     return source
 
 
-def run(manifest: Path, output: Path | None, device: str | None, max_cases: int = 33) -> dict[str, Any]:
-    # The optional runtime is loaded only when an actual benchmark is requested.
-    from ocr_core.engines.paddle_vl import PaddleOCRVL18Engine
+def _make_engine(engine_name: str, device: str | None):
+    """Instantiate one existing OCR-Core engine without eager model downloads."""
+    if engine_name == "paddle-vl":
+        from ocr_core.engines.paddle_vl import PaddleOCRVL18Engine
+        return PaddleOCRVL18Engine(device=device)
+    if engine_name == "paddle-legacy":
+        if device in {"xpu", "npu"}:
+            raise ValueError("legacy Paddle adapter supports CPU/GPU selection only")
+        from ocr_core.engines.paddle import PaddleEngine
+        return PaddleEngine(use_gpu=bool(device and device.startswith("gpu")))
+    if engine_name == "easyocr":
+        if device in {"xpu", "npu"}:
+            raise ValueError("EasyOCR adapter supports CPU/GPU selection only")
+        from ocr_core.engines.easyocr import EasyOCREngine
+        return EasyOCREngine(gpu=bool(device and device.startswith("gpu")))
+    if engine_name == "tesseract":
+        if device not in {None, "cpu"}:
+            raise ValueError("Tesseract is CPU-only in this benchmark harness")
+        from ocr_core.engines.tesseract import TesseractEngine
+        return TesseractEngine()
+    raise ValueError("unsupported OCR engine")
 
+
+def run(
+    manifest: Path,
+    output: Path | None,
+    device: str | None,
+    max_cases: int = 33,
+    engine_name: str = "paddle-vl",
+) -> dict[str, Any]:
     cases = _load_manifest(manifest, max_cases=max_cases)
-    engine = PaddleOCRVL18Engine(device=device)
+    engine = _make_engine(engine_name, device)
     cer_values: list[float] = []
     wer_values: list[float] = []
     latencies: list[float] = []
@@ -239,7 +265,8 @@ def run(manifest: Path, output: Path | None, device: str | None, max_cases: int 
     recall = label_tp / (label_tp + label_fn) if label_tp + label_fn else None
     report = {
         "schema_version": 1,
-        "engine": "paddleocr-vl-1.8",
+        "engine": engine.name,
+        "engine_selection": engine_name,
         "cases_total": len(cases),
         "cases_succeeded": len(cases) - failed,
         "cases_failed": failed,
@@ -286,12 +313,15 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--manifest", type=Path, required=True)
     parser.add_argument("--output", type=Path, help="aggregate JSON output; must not be inside a public dataset folder")
-    parser.add_argument("--device", choices=("cpu", "gpu", "gpu:0", "gpu:1", "xpu", "npu"), help="Paddle device selector; omitted means runtime default")
+    parser.add_argument("--engine", choices=("paddle-vl", "paddle-legacy", "easyocr", "tesseract"),
+                        default="paddle-vl", help="OCR-Core engine to benchmark")
+    parser.add_argument("--device", choices=("cpu", "gpu", "gpu:0", "gpu:1", "xpu", "npu"),
+                        help="device selection where supported; omitted means engine default")
     parser.add_argument("--max-cases", type=int, default=33, choices=range(1, 34),
                         help="maximum cases in this run (default: 33)")
     args = parser.parse_args()
     try:
-        run(args.manifest, args.output, args.device, args.max_cases)
+        run(args.manifest, args.output, args.device, args.max_cases, args.engine)
     except Exception as exc:
         # Never echo exception text: it may contain local paths or document-derived content.
         print(f"benchmark failed ({type(exc).__name__}); details suppressed for privacy", file=sys.stderr)
