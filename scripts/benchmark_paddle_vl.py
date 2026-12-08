@@ -77,6 +77,10 @@ def _markdown_table_cells(text: str) -> list[str]:
     return cells
 
 
+def _reading_order_matches(expected: list[str], actual: list[str]) -> bool:
+    return actual == expected
+
+
 def _exact_phrase_rate(expected: list[str], text: str) -> tuple[int, int]:
     """Count whole-token phrase matches; avoid 5 mg matching 15 mg or 50 mg."""
     normalized_text = normalize_arabic(text)
@@ -209,7 +213,7 @@ def run(manifest: Path, output: Path | None, device: str | None, max_cases: int 
         if expected_order:
             actual_order = [str(b.get("block_label", "")) for b in
                             sorted(predicted_blocks, key=lambda x: x.get("block_order", 10**9))]
-            order_correct += int(actual_order == expected_order)
+            order_correct += int(_reading_order_matches(expected_order, actual_order))
             order_total += 1
 
         expected_cells = [normalize_arabic(str(x)) for x in case.get("expected_table_cells", [])]
