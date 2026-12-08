@@ -27,13 +27,14 @@ prescription images, private manifests, or per-case outputs.
 The same manifest can be replayed against the OCR-Core engines:
 
 - `paddle-vl`: PaddleOCR-VL 1.8; install the isolated `[paddle-vl]` extra.
-- `paddle-legacy`: existing PaddleOCR 2.x adapter; install `[paddle]` (pinned below 3.x).
+- `paddle-legacy`: existing PaddleOCR 2.x adapter; install `[paddle]` (pinned below 3.x) plus a matching CPU/GPU `paddlepaddle` runtime for the host.
 - `easyocr`: existing EasyOCR adapter; install `[easyocr]`.
-- `tesseract`: existing Tesseract adapter; install `[tesseract]` and the system Tesseract binary.
+- `tesseract`: existing Tesseract adapter; install `[tesseract]`, the system Tesseract binary, and Arabic/English traineddata.
 
 Select with `--engine`; the default is `paddle-vl`. The harness does not install
-these optional engines or download weights itself. Stage required model assets
-before an offline run. Tesseract is CPU-only here; Paddle legacy and EasyOCR
+these optional engines or download weights itself. PDF comparisons also need the
+`[pdf]` extra (PyMuPDF). EasyOCR and PaddleOCR model assets must be staged before
+an offline run; Tesseract language data must be installed locally. Tesseract is CPU-only here; Paddle legacy and EasyOCR
 accept CPU/GPU selection. Structure-specific layout metrics may be unavailable
 for text-only baseline engines and are not evidence of a zero-quality result.
 
