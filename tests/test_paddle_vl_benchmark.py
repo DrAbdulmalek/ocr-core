@@ -152,7 +152,7 @@ def test_manifest_rejects_unknown_fields_absolute_paths_and_bad_annotations(tmp_
         '{"path":"a.png","stratum":["synthetic_other"]}',
     ]
     for row in invalid_rows:
-        manifest.write_text(row + "\\n", encoding="utf-8")
+        manifest.write_text(row + "\n", encoding="utf-8")
         try:
             MODULE._load_manifest(manifest)
         except ValueError:
