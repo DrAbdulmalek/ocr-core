@@ -63,13 +63,16 @@ identifiers or patient metadata in the manifest. The loader rejects unknown fiel
 ## Metrics and limitations
 
 - CER/WER use NFKC, remove Arabic harakat and tatweel, normalize common alef
-  variants and alef-maqsura, and collapse whitespace. CER ignores spaces.
+  variants and alef-maqsura, and collapse whitespace. CER ignores spaces. Global
+  and per-stratum CER/WER are reported separately.
 - Block-label precision/recall are micro-averaged over unique labels per case.
 - Reading-order accuracy requires exact sequence agreement, including no extra or missing predicted blocks, between supplied labels and predicted block labels sorted by upstream `block_order`.
 - Table-cell sequence similarity compares expected cells with cells parsed from
   Markdown. It does **not** establish geometric row/column alignment.
-- Medication-name and dose/unit exact matches are separate critical metrics.
-  They use normalized whole-token phrase matching, but remain text-presence checks only—not medication-context, strength, route, frequency, or clinical safety validation.
+- Medication-name and dose/unit exact matches are separate critical metrics,
+  reported globally and per stratum. They use normalized whole-token phrase
+  matching, but remain text-presence checks only—not medication-context,
+  strength, route, frequency, or clinical safety validation.
 - Hallucination rate is deliberately not fabricated. CER/WER cannot identify
   semantically unsupported text; add independently annotated span-level
   evidence before reporting that metric.
