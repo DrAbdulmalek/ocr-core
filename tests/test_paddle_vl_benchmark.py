@@ -163,5 +163,6 @@ def test_manifest_rejects_unknown_fields_absolute_paths_and_bad_annotations(tmp_
 
 def test_reading_order_requires_exact_sequence_including_no_extra_blocks():
     expected = ["title", "text"]
-    actual_with_extra = ["title", "text", "footer"]
-    assert actual_with_extra != expected
+    assert MODULE._reading_order_matches(expected, ["title", "text"])
+    assert not MODULE._reading_order_matches(expected, ["title", "text", "footer"])
+    assert not MODULE._reading_order_matches(expected, ["text", "title"])
