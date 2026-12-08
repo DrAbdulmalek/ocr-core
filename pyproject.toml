@@ -15,7 +15,7 @@ ocr-core = "ocr_core.commands.adapters.cli:main"
 
 [project.optional-dependencies]
 tesseract = ["pytesseract>=0.3.10", "pillow>=10.0"]
-paddle = ["paddleocr>=2.7", "pillow>=10.0", "numpy>=1.24"]
+paddle = ["paddleocr>=2.7,<3", "pillow>=10.0", "numpy>=1.24"]
 # PaddleOCR-VL 1.8: keep isolated from the legacy PaddleOCR 2.x adapter.
 paddle-vl = ["paddleocr[doc-parser]>=3.8,<3.9"]
 surya = ["surya-ocr>=0.6"]
