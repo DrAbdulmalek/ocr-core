@@ -166,3 +166,20 @@ def test_reading_order_requires_exact_sequence_including_no_extra_blocks():
     assert MODULE._reading_order_matches(expected, ["title", "text"])
     assert not MODULE._reading_order_matches(expected, ["title", "text", "footer"])
     assert not MODULE._reading_order_matches(expected, ["text", "title"])
+
+
+def test_engine_factory_selects_existing_ocr_core_adapters_without_loading_models():
+    assert MODULE._make_engine("paddle-vl", "cpu").name == "paddleocr-vl-1.8"
+    assert MODULE._make_engine("paddle-legacy", "cpu").name == "paddle"
+    assert MODULE._make_engine("easyocr", "cpu").name == "easyocr"
+    assert MODULE._make_engine("tesseract", None).name == "tesseract"
+
+
+def test_engine_factory_rejects_unsupported_device_combinations():
+    for name, device in (("paddle-legacy", "npu"), ("easyocr", "xpu"), ("tesseract", "gpu")):
+        try:
+            MODULE._make_engine(name, device)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("unsupported engine/device pair must be rejected")
