@@ -36,19 +36,18 @@ Allowed `stratum` values: `arabic_printed`, `arabic_english_mixed`,
 `expected_reading_order`, `medication_names`, `dose_units`, and
 `expected_table_cells`. References
 and annotations remain local and are held in memory only. Do not include
-identifiers or patient metadata in the manifest.
+identifiers or patient metadata in the manifest. The loader rejects unknown fields, absolute paths, and incorrectly typed annotation lists.
 
 ## Metrics and limitations
 
 - CER/WER use NFKC, remove Arabic harakat and tatweel, normalize common alef
   variants and alef-maqsura, and collapse whitespace. CER ignores spaces.
 - Block-label precision/recall are micro-averaged over unique labels per case.
-- Reading-order accuracy is exact sequence agreement of supplied labels and
-  predicted block labels sorted by upstream `block_order`.
+- Reading-order accuracy requires exact sequence agreement, including no extra or missing predicted blocks, between supplied labels and predicted block labels sorted by upstream `block_order`.
 - Table-cell sequence similarity compares expected cells with cells parsed from
   Markdown. It does **not** establish geometric row/column alignment.
 - Medication-name and dose/unit exact matches are separate critical metrics.
-  They are normalized substring checks only, not a clinical safety measure.
+  They use normalized whole-token phrase matching, but remain text-presence checks only—not medication-context, strength, route, frequency, or clinical safety validation.
 - Hallucination rate is deliberately not fabricated. CER/WER cannot identify
   semantically unsupported text; add independently annotated span-level
   evidence before reporting that metric.
