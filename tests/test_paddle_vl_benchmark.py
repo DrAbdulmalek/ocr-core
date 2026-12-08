@@ -137,6 +137,8 @@ def test_run_emits_aggregate_only_and_keeps_case_content_private(tmp_path, monke
         assert secret not in stdout
         assert secret not in report_text
     assert '"cases_succeeded": 1' in stdout
+    assert '"per_stratum"' in stdout
+    assert '"synthetic_other"' in stdout
 
 
 def test_critical_phrase_matching_uses_token_boundaries():
