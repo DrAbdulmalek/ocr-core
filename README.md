@@ -8,6 +8,7 @@
 - [x] التصحيحات العربية (stage 4)
 - [x] محرك Tesseract (stage 5)
 - [x] محرك PaddleOCR منقول من omni-medical-suite — extra: `pip install .[paddle]`
+- [x] محول PaddleOCR-VL-1.8 الاختياري لفهم بنية المستندات وإخراج Markdown — extra منفصل: `pip install .[paddle-vl]` — docs/paddleocr_vl_18.md
 - [x] محرك EasyOCR منقول من omni-medical-suite — extra: `pip install .[easyocr]`
 - [x] EnsembleEngine + EngineRouter + telemetry (PR #6)
 - [x] Preprocess (scanner_fixer) (PR #6) — extra: `pip install .[preprocess]`
@@ -40,6 +41,7 @@
 | `ocr_core.preprocess.word_detector` | كشف كلمات الخط اليدوي: OnnxWordDetector (xournalpp-htr) / ProjectionDetector / HeuristicDetector + مصنع `create_detector` |
 | `ocr_core.preprocess.line_grouper` | تجميع الكلمات في سطور بترتيب القراءة (RTL/LTR) |
 | `ocr_core.engines.jina_vlm` | محرك jina-ocr-v1 (VLM end-to-end → Markdown/LaTeX/HTML — بلا bounding boxes). تحميل كسول؛ الأوزان CC BY-NC 4.0 |
+| `ocr_core.engines.paddle_vl` | محول PaddleOCR-VL-1.8 الاختياري: Markdown + كتل التخطيط وترتيب القراءة؛ تحميل كسول وثقة مجهولة |
 
 **سياسة الثقة:** الثقة `0.0` = مجهولة — لا تُختلق أبدًا (`engines/base.py`). المحركات تبلّغ الأخطاء عبر `OCRResult.error` ولا ترفع استثناءات.
 
@@ -48,7 +50,8 @@
 pip install -e ".[dev,preprocess,benchmarks]"   # لتشغيل مجموعة الاختبارات كاملة (كما في CI)
 # optional engines / modules
 pip install -e ".[tesseract]"   # pytesseract
-pip install -e ".[paddle]"      # PaddleOCR
+pip install -e ".[paddle]"      # PaddleOCR legacy adapter (2.x API)
+pip install -e ".[paddle-vl]"   # PaddleOCR-VL 1.8 (use a separate virtual environment)
 pip install -e ".[easyocr]"     # EasyOCR
 pip install -e ".[preprocess]"  # opencv-headless + imagehash + rapidfuzz
 pip install -e ".[benchmarks]"  # rapidfuzz + click + rich
