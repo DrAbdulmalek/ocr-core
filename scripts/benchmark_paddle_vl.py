@@ -89,7 +89,7 @@ def _exact_phrase_rate(expected: list[str], text: str) -> tuple[int, int]:
         phrase = normalize_arabic(item)
         if not phrase:
             continue
-        pattern = rf"(?<![\\w/]){re.escape(phrase)}(?![\\w/])"
+        pattern = rf"(?<![\w/]){re.escape(phrase)}(?![\w/])"
         hits += int(re.search(pattern, normalized_text, flags=re.IGNORECASE) is not None)
     return hits, len(expected)
 
