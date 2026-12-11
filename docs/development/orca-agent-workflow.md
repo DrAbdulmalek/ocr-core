@@ -45,6 +45,29 @@ benchmarks, or clinical validation.
    documents in bot memory, prompts, logs, screenshots, artifacts, or shared
    workspaces.
 
+## Critical agent-permission hardening
+
+A permission label in the UI is not sufficient evidence that an agent process
+will pause before every sensitive action. Orca documents launch-argument
+defaults that can bypass the underlying agent's normal approval or sandbox
+controls for some providers, including:
+
+- Claude Code: `--dangerously-skip-permissions`
+- Codex: `--dangerously-bypass-approvals-and-sandbox`
+- Other supported agents may use provider-specific flags such as `--yolo`.
+
+These flags are high risk. Before every pilot, inspect **Settings → Agents →
+Agent Permissions** and each agent's **Launch Arguments**. Remove any
+permission-bypass flag, choose the most restrictive supported mode (Manual /
+Ask for approval), and verify the effective command line for the actual
+session. If the effective permissions cannot be established, do not use that
+agent on this repository. Worktree isolation is not a security sandbox and
+does not make permission bypass safe.
+
+Require human approval for shell commands, network access, credential use,
+file writes, pushes, PR state changes, and destructive operations. Keep the
+verifier read-only and do not let an agent approve or merge its own work.
+
 ## Privacy and network boundaries
 
 Orca's privacy documentation distinguishes local project use from hosted
