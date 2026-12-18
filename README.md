@@ -20,6 +20,7 @@
 - [x] نظام الأوامر الموحد (Command Pattern — 34 أمرًا في 8 فئات + CLI) — docs/commands.md
 - [x] كشف كلمات الخط اليدوي: word_detector (ONNX/projection/heuristic) + line_grouper (RTL) — extra: `pip install .[word-detect]` — docs/word_detection.md
 - [x] محرك jina-ocr-v1 (VLM للمستندات الكاملة) — extra: `pip install .[jina]` — ⚠️ الأوزان CC BY-NC 4.0 — docs/jina_ocr_v1.md
+- [ ] PaddleOCR-VL-1.8 (تحليل مستندات 0.9B — تقييم قبل التبني): 97.44 على OmniDocBench v1.6، 4.34 صفحة/ث على A100 — docs/paddleocr_vl_1_8.md
 
 
 ## الوحدات

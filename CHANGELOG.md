@@ -7,6 +7,11 @@
 > marathon-ocr-core[tesseract] @ git+https://github.com/DrAbdulmalek/ocr-core.git@v0.5.0
 > ```
 
+## غير مُصدر (main — توثيق)
+
+### أُضيف
+- **`docs/paddleocr_vl_1_8.md`**: مرجع تقييم نموذج PaddleOCR-VL-1.8 (Baidu، ضمن PaddleOCR 3.8.0، 3 ديسمبر 2026) — أرقام مُحقّقة من المصادر الرسمية (97.44 OmniDocBench v1.6، 94.67 Real5، 91.02 MDPBench، 4.34 صفحة/ث على A100)، مع تنبيهات الموثوقية (نسبة 98.91% لمجموعة داخلية + هلوسة 63.32% على CHAOS-Bench) وخارطة تقييم قبل التبني (محرك يحترم عقد OCRResult v1.0 + مقارنة A/B عبر benchmarks). إدخال حالة غير مكتملة في README.
+
 ## غير مُصدر (فرع feat/contract-gate-73)
 
 ### أُضيف
