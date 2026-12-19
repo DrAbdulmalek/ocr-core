@@ -1,1 +1,2 @@
-"""ocr_core.postprocess subpackage."""
+from .dict_correction import DictionaryCorrector
+__all__ = ["DictionaryCorrector"]
