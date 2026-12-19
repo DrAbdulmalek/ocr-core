@@ -17,7 +17,10 @@ Two guards make a correction defensible (both measured on real text, see
   become exactly one known term when exactly one confusable letter is changed.
   On 191k words of a real reference this produced 26 suggestions (0.14 per
   1000) — 6 right and 20 wrong — so the result goes to a reviewer, never to
-  ``OCRResult.text``. Nearest-term similarity is available only as an
+  ``OCRResult.text``. ``MedicalDictionary(strip_article=True)`` also searches
+  under the article ``ال``: 143 suggestions there (0.75 per 1000) — 53 right
+  and 90 wrong — an opt-in for callers whose vocabulary covers the domain.
+  Nearest-term similarity is available only as an
   explicit opt-in (``similarity=``) for review tooling: it rewrote 44.6 words
   per 1000 at 0.85 on the same text, 13.7 of them even with the vocabulary.
 
@@ -49,6 +52,8 @@ class DictionaryCorrector:
     the language (a frequency list) that must stay as read. With
     ``similarity=<float>`` the corrector switches to nearest-term matching at
     that threshold — an unsafe mode for automatic use, kept for review tools.
+    The dictionary's own opt-in ``strip_article=True`` widens the visual
+    search under the article ``ال`` (see ``ocr_core.dictionaries``).
     """
 
     def __init__(self, dictionary: MedicalDictionary,

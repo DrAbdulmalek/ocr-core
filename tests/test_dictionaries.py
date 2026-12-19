@@ -165,8 +165,8 @@ def test_an_error_under_a_clitic_is_corrected_with_the_clitic_kept():
     assert MedicalDictionary({"كسور"}).correct("بلكسوز") == "بلكسوز"  # «بل» ليست أداة معروفة
 
 
-def test_the_article_is_never_stripped_and_a_short_stem_is_not_evidence():
-    # «التيوفيلين» اسم دواء و«بيوفيلين» اسم تجاري في المعجم: نقطة بينهما — نزع
+def test_the_article_is_never_stripped_by_default_and_a_short_stem_is_not_evidence():
+    # «التيوفيلين» اسم دواء و«البيوفيلين» اسم تجاري في المعجم: نقطة بينهما — نزع
     # «ال» يقرأهما خطأً؛ والاسم المعرَّف يُصحَّح إذا كان هو نفسه مصطلحاً
     assert MedicalDictionary({"بيوفيلين"}).correct("التيوفيلين") == "التيوفيلين"
     assert MedicalDictionary({"البيوفيلين"}).correct("التيوفيلين") == "البيوفيلين"
@@ -175,6 +175,41 @@ def test_the_article_is_never_stripped_and_a_short_stem_is_not_evidence():
     # «فموية» فم + وية وليست «ف» + «موية»: جذر منزوع قصير ليس دليلاً
     assert MedicalDictionary({"مويه"}).correct("فموية") == "فموية"
     assert MedicalDictionary({"مويه"}).correct("موية") == "مويه"  # الكلمة وحدها (4 أحرف) مقبولة
+
+
+def test_the_article_is_set_aside_only_on_request():
+    # الخطأ نفسه يقع في الاسم المعرَّف كما في النكرة: «الجراتيم» (ت/ث) هو أشهر خطأ حقيقي
+    # في المرجع الدوائي، والمعجم يخزّن «جراثيم» نكرة. الخيار يرفع الصحيحة من 6 إلى 53
+    # والظالمة من 20 إلى 90 على 191 ألف كلمة — لهذا هو opt-in صريح لا افتراضي.
+    default = MedicalDictionary({"جراثيم"})
+    assert default.strip_article is False
+    assert default.visual_match("الجراتيم") is None
+    assert default.visual_match("والجراتيم") is None
+    opt_in = MedicalDictionary({"جراثيم"}, strip_article=True)
+    assert opt_in.strip_article is True
+    assert opt_in.visual_match("الجراتيم") == Match("الجراثيم", pytest.approx(0.875, abs=0.001), "ت→ث")
+    # عطف + تعريف + ضمير متصل: الأدوات كلها تبقى والبحث في الجذر وحده
+    assert opt_in.visual_match("والجراتيم") == Match("والجراثيم", pytest.approx(0.889, abs=0.001), "ت→ث")
+    assert opt_in.visual_match("والجراتيمهم") == Match(
+        "والجراثيمهم", pytest.approx(0.909, abs=0.001), "ت→ث")
+    # الخيار يخصّ البحث عن الخطأ فقط: known والكلمة المعروفة كما هما
+    assert opt_in.known("جراثيم") and opt_in.known("الجراثيم")
+    assert opt_in.visual_match("الجراثيم") is None
+    # جذر منزوع قصير ليس دليلاً ولو كانت الأداة «ال» («ال» + «موية»)، وأكثر من مرشح = لا اقتراح
+    assert MedicalDictionary({"مويه"}, strip_article=True).visual_match("الموية") is None
+    assert MedicalDictionary({"جراثيم", "جرابيم"}, strip_article=True).visual_match("الجراتيم") is None
+
+
+def test_strip_article_must_be_a_bool():
+    with pytest.raises(ValueError, match="strip_article"):
+        MedicalDictionary([], strip_article="yes")  # سلسلة غير فارغة: «الحقيقة» ليست خياراً
+
+
+def test_from_path_passes_strip_article(tmp_path):
+    source = tmp_path / "terms.txt"
+    source.write_text("جراثيم\n", encoding="utf-8")
+    assert MedicalDictionary.from_path(source).visual_match("الجراتيم") is None
+    assert MedicalDictionary.from_path(source, strip_article=True).visual_match("الجراتيم").term == "الجراثيم"
 
 
 def test_clitic_forms_on_both_sides_are_known_words():

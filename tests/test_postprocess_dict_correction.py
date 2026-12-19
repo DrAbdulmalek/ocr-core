@@ -177,3 +177,17 @@ def test_apply_never_touches_confidence_or_error():
     assert (reviewed.confidence, reviewed.error, reviewed.processing_time, reviewed.pages) == (
         0.7, "engine hiccup", 1.5, 3)
     assert reviewed.meta["dict_correction_count"] == 1
+
+
+def test_the_dictionary_opt_in_reaches_the_corrector():
+    # خيار القاموس strip_article=True يمرّ عبر المصحِّح كما هو: الدليل يبقى «حرفاً واحداً»
+    vocabulary = MedicalDictionary(VOCABULARY)
+    plain = DictionaryCorrector(MedicalDictionary({"جراثيم"}), vocabulary)
+    assert plain.match("الجراتيم") is None and plain.mode == "visual"
+    opt_in = DictionaryCorrector(MedicalDictionary({"جراثيم"}, strip_article=True), vocabulary)
+    assert opt_in.mode == "visual"
+    assert opt_in.match("الجراتيم") == Match("الجراثيم", pytest.approx(0.875, abs=0.001), "ت→ث")
+    # المفردات تحمي هنا كذلك: كلمة سليمة في المفردات لا تُمسّ ولو كان جذرها نقطة عن مصطلح
+    protected = DictionaryCorrector(MedicalDictionary({"بيوفيلين"}, strip_article=True),
+                                     MedicalDictionary(VOCABULARY | {"تيوفيلين"}))
+    assert protected.match("التيوفيلين") is None

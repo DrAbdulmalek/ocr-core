@@ -34,12 +34,14 @@ Matching policy (mirrors ``engines/base.py`` — nothing is invented):
   turns into exactly one known term when exactly one visually confusable letter
   (a dot or a shape: ``ب/ت/ث``، ``ج/ح/خ``، ``ة/ه``، ``rn/m`` …) is changed — on
   the word itself or on its stem once a clitic (``و`` / ``ب`` / ``ل`` / ``ك`` /
-  ``ف``, a pronoun suffix — never the article ``ال``) is set aside. It is a
-  suggestion for a reviewer, not proof: on 191k words of the Syrian drug
-  reference it suggested 26 changes (0.14 per 1000) with a general vocabulary
-  protecting known words — 6 right («البرموت → البزموت») and 20 wrong, valid
-  words one dot from a glossary term («التشمع → التسمع»). Setting the article
-  aside too multiplied the wrong suggestions 8 times («التيوفيلين» → «البيوفيلين»).
+  ``ف``, a pronoun suffix) is set aside. It is a suggestion for a reviewer, not
+  proof: on 191k words of the Syrian drug reference it suggested 26 changes
+  (0.14 per 1000) with a general vocabulary protecting known words — 6 right
+  («البرموت → البزموت») and 20 wrong, valid words one dot from a glossary term
+  («التشمع → التسمع»). ``strip_article=True`` also sets the article ``ال`` aside:
+  143 suggestions there (0.75 per 1000) — 53 right («الجراتيم → الجراثيم») and
+  90 wrong, 66 of them one valid word the vocabulary lacks («التيوفيلين» →
+  «البيوفيلين»). More true fixes and more false ones: hence an opt-in.
 - A similarity score is **not** evidence of an OCR error: on the same text,
   nearest-term matching without a vocabulary rewrote 155.6 words per 1000 at
   0.80, 44.6 at 0.85 («الدم → القدم» ×707) and still 10.5 at 0.90.
@@ -70,7 +72,8 @@ DEFAULT_ABBREVIATIONS = frozenset({
     "THR", "TKR",
 })
 # الحروف المتشابهة بصرياً في الطباعة: نقطة (ب ت ث …) أو شكل (ة ه، ى ي، رن/م).
-# مجموعات الخط اليدوي الأوسع (ب/ن، ك/ل، ا/ل…) رُفضت: تضاعف التغييرات الظالمة 7 مرات.
+# مجموعات الخط اليدوي الأوسع (ب/ن، ك/ل، ا/ل) رُفضت: على النص الحقيقي ضاعفت
+# الاقتراحات الظالمة 5 مرات (20 → 100) وما زادت الصحيحة إلا من 6 إلى 9.
 DEFAULT_CONFUSIONS = ("بتث", "جحخ", "درز", "سش", "صض", "طظ", "عغ", "فق", "ةه", "ىيئ", "وؤ",
                       "il", "ce", "ao", "uv", "gq", "hb", "tf", "yv")
 _LATIN_MULTI = ("m", "rn")  # حرفان مقابل حرف واحد في الخطوط المصفوفة
@@ -78,11 +81,12 @@ _LATIN_MULTI = ("m", "rn")  # حرفان مقابل حرف واحد في الخ�
 # أدوات التعريف والربط وضمائر المتصل — بالصيغة المطبَّعة (أ → ا).
 _PREFIX_CLITICS = ("بال", "كال", "فال", "وال", "لل", "ال", "و", "ب", "ل", "ك", "ف")
 _SUFFIX_CLITICS = ("هما", "هم", "هن", "ها", "كم", "كن", "نا", "ه", "ك")
-# ما يُنزع للبحث عن خطأ في الجذر: حروف العطف والجر والضمائر — لا أداة التعريف.
-# نزع «ال» على النص الحقيقي ضاعف الاقتراحات الظالمة 8 مرات: «التيوفيلين» (اسم
-# الدواء) صارت «البيوفيلين» (اسم تجاري في المعجم) لأن الجذر «تيوفيلين» نقطة عن
-# «بيوفيلين». اسم معرّف بـ«ال» ونكرة اسم آخر: كلمتان لا خطأ.
+# ما يُنزع للبحث عن خطأ في الجذر: حروف العطف والجر والضمائر.
 _DETACHABLE_PREFIXES = ("و", "ب", "ل", "ك", "ف")
+# أداة التعريف لا تُنزع إلا بخيار صريح (strip_article=True) — انظر docstring صنف
+# MedicalDictionary: على النص الحقيقي رفعت الاقتراحات من 26 إلى 143، الصحيحة من 6
+# إلى 53 والظالمة من 20 إلى 90 (66 منها كلمة «التيوفيلين» السليمة غائبةً عن المفردات).
+_ARTICLE_PREFIXES = ("بال", "كال", "فال", "وال", "لل", "ال")
 
 LIST_SUFFIXES = (".txt", ".lst", ".dic")
 TABLE_SUFFIXES = (".csv", ".tsv")
@@ -166,11 +170,11 @@ def _suffix_start(word: str, clitic: str) -> int:
     return 0
 
 
-def _stem_splits(word: str) -> list[tuple[int, int, str, str]]:
+def _stem_splits(word: str, prefixes: Sequence[str]) -> list[tuple[int, int, str, str]]:
     """``(start, end, prefix, suffix)``: character boundaries of each stem of ``word``."""
     key = normalize_word(word)
     splits = []
-    for p, s, stem in _clitic_pairs(key, _DETACHABLE_PREFIXES):
+    for p, s, stem in _clitic_pairs(key, prefixes):
         start = _prefix_end(word, p) if p else 0
         end = _suffix_start(word, s) if s else len(word)
         if start < end and normalize_word(word[start:end]) == stem:
@@ -239,20 +243,34 @@ class MedicalDictionary:
 
     The same class holds a medical term list and a general vocabulary (a
     frequency list): ``known`` treats both as "words that must stay as read".
+
+    ``strip_article=True`` lets ``visual_match`` look for the error under the
+    article ``ال`` as well. It is an opt-in because of what the real text
+    showed: 143 suggestions instead of 26 per 191k words — 53 true fixes
+    («الجراتيم → الجراثيم») instead of 6, and 90 wrong ones instead of 20,
+    66 of them a single valid word a 50k general vocabulary lacked
+    («التيوفيلين»). With a vocabulary that covers the domain the trade is
+    worth it; without one the default is the quieter choice.
     """
 
     CACHE_SIZE = 4096
 
     def __init__(self, terms: Iterable[str] = (), *, min_word_len: int = 4,
                  abbreviations: Optional[Iterable[str]] = None,
-                 confusions: Optional[Sequence[str]] = None) -> None:
+                 confusions: Optional[Sequence[str]] = None,
+                 strip_article: bool = False) -> None:
         if isinstance(min_word_len, bool) or not isinstance(min_word_len, int) or min_word_len < 1:
             raise ValueError("min_word_len يجب أن يكون عدداً صحيحاً موجباً")
+        if not isinstance(strip_article, bool):
+            raise ValueError("strip_article يجب أن يكون True أو False")
         self._terms: dict[str, None] = {}
         self._min_word_len = min_word_len
         self._abbreviations = frozenset(a.upper() for a in (
             DEFAULT_ABBREVIATIONS if abbreviations is None else abbreviations))
         self._confusable = _confusable_map(DEFAULT_CONFUSIONS if confusions is None else confusions)
+        self._strip_article = strip_article
+        self._detachable = (_DETACHABLE_PREFIXES + _ARTICLE_PREFIXES if strip_article
+                            else _DETACHABLE_PREFIXES)
         self._index: dict[str, list[str]] = {}
         self._phrases: set[str] = set()  # مصطلحات متعددة الكلمات: معروفة ولا تُقترح
         self._keys: list[str] = []
@@ -266,14 +284,16 @@ class MedicalDictionary:
     @classmethod
     def from_path(cls, path=None, *, columns: Optional[Sequence[str]] = None,
                   min_word_len: int = 4, abbreviations: Optional[Iterable[str]] = None,
-                  min_count: int = 1) -> "MedicalDictionary":
+                  min_count: int = 1, strip_article: bool = False) -> "MedicalDictionary":
         """Load every term list under ``path`` (a file or a directory).
 
         ``path`` defaults to ``OMNI_DICT_PATH``. ``min_count`` applies to list
         files with a second count column (frequency lists): words below it are
-        dropped. Raises ``FileNotFoundError`` when neither is usable and
-        ``ValueError`` when nothing could be loaded — an empty lexicon would
-        silently "correct" nothing and look like success.
+        dropped. ``strip_article=True`` lets ``visual_match`` look for the error
+        under the article ``ال`` as well (see the class docstring). Raises
+        ``FileNotFoundError`` when neither is usable and ``ValueError`` when
+        nothing could be loaded — an empty lexicon would silently "correct"
+        nothing and look like success.
         """
         if path is None:
             path = os.environ.get("OMNI_DICT_PATH", "")
@@ -296,7 +316,8 @@ class MedicalDictionary:
                 terms.update(dict.fromkeys(loaded))
             else:
                 logger.warning("MedicalDictionary: تخطّي %s — %s", f, status)
-        dictionary = cls(terms, min_word_len=min_word_len, abbreviations=abbreviations)
+        dictionary = cls(terms, min_word_len=min_word_len, abbreviations=abbreviations,
+                         strip_article=strip_article)
         dictionary.source = root
         dictionary.load_report = report
         if not dictionary:
@@ -318,6 +339,11 @@ class MedicalDictionary:
     @property
     def abbreviations(self) -> frozenset[str]:
         return self._abbreviations
+
+    @property
+    def strip_article(self) -> bool:
+        """True when ``visual_match`` also looks for the error under the article ``ال``."""
+        return self._strip_article
 
     def __len__(self) -> int:
         return len(self._terms)
@@ -354,7 +380,9 @@ class MedicalDictionary:
 
         The letter is looked for on the stem, so an error may sit in a word
         that carries a clitic («والثهاب» → «والتهاب»); the clitic stays attached
-        and the replacement must be unique. A stripped stem must be one letter
+        and the replacement must be unique. With ``strip_article=True`` the
+        article «ال» is set aside the same way («الجراتيم» → «الجراثيم»).
+        A stripped stem must be one letter
         longer than a bare word: a false split («ف» + «موية») would otherwise
         read as evidence. ``None`` when the word must stay as read: protected
         (short, abbreviation, digits, mixed scripts), already known, or no term
@@ -364,7 +392,7 @@ class MedicalDictionary:
             return None
         key = normalize_word(word)
         found: dict[str, tuple[str, float, str]] = {}  # replacement key → (surface, similarity, evidence)
-        for start, end, p, s in _stem_splits(word):
+        for start, end, p, s in _stem_splits(word, self._detachable):
             stem = key[len(p):len(key) - len(s)]
             if len(stem) < self._min_word_len + bool(p or s):
                 continue
