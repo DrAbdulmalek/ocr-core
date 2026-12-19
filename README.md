@@ -2,11 +2,14 @@
 
 مستودع OCR المشترك — محرك قواعد "ميثاق الأدلة البصرية" (18 قاعدة) + تصحيحات طبية عربية + محركات OCR + معالجة مسبقة/لاحقة + معايير قياس.
 
+**النواة الرسمية لمنظومة OCR الطبية العربية:** المستودعات الأخرى في المنظومة تستهلك عقد `OCRResult` (schema 1.0) ووحدات النواة ولا تنسخ محركاتها — [خريطة المنظومة](#منظومة-المستودعات-العامة) أدناه.
+
 ## الحالة
 - [x] هيكل المستودع (stage 2)
 - [x] نقل محرك القواعد (stage 3)
 - [x] التصحيحات العربية (stage 4)
 - [x] محرك Tesseract (stage 5)
+- [x] **النواة الموحّدة v1.1.0 (PR #94): `ocr_core.dictionaries` (قاموس طبي + قاعدة الدليل البصري) + `ocr_core.io` + `ocr_core.postprocess.dict_correction`** — 135 اختباراً وقياس سلامة على 191 ألف كلمة حقيقية (CHANGELOG)
 - [x] محرك PaddleOCR منقول من omni-medical-suite — extra: `pip install .[paddle]`
 - [x] محرك EasyOCR منقول من omni-medical-suite — extra: `pip install .[easyocr]`
 - [x] EnsembleEngine + EngineRouter + telemetry (PR #6)
@@ -41,18 +44,25 @@
 | `ocr_core.preprocess.word_detector` | كشف كلمات الخط اليدوي: OnnxWordDetector (xournalpp-htr) / ProjectionDetector / HeuristicDetector + مصنع `create_detector` |
 | `ocr_core.preprocess.line_grouper` | تجميع الكلمات في سطور بترتيب القراءة (RTL/LTR) |
 | `ocr_core.engines.jina_vlm` | محرك jina-ocr-v1 (VLM end-to-end → Markdown/LaTeX/HTML — بلا bounding boxes). تحميل كسول؛ الأوزان CC BY-NC 4.0 |
+| `ocr_core.dictionaries` | قاموس المصطلحات الطبية `MedicalDictionary`: تحميل قوائم/CSV/TSV (بلا بيانات مُشحنة — `OMNI_DICT_PATH`) + `visual_match` (دليل: حرف واحد متشابه) + `lookup` (أقرب مصطلح للمراجعة) |
+| `ocr_core.postprocess.dict_correction` | `DictionaryCorrector`: تصحيح معجمي مع مسار تدقيق — النص الخام كما قُرئ والاقتراحات في `meta`؛ مفردات عامة إلزامية |
+| `ocr_core.io` | `DocumentLoader`: صور + PDF → صفحات PNG بترتيب القراءة (extra: `[pdf]`) |
 
 **سياسة الثقة:** الثقة `0.0` = مجهولة — لا تُختلق أبدًا (`engines/base.py`). المحركات تبلّغ الأخطاء عبر `OCRResult.error` ولا ترفع استثناءات.
 
+**سياسة التصحيح المعجمي:** التشابه النصي ليس دليلاً على خطأ OCR. على 191,135 كلمة حقيقية (المرجع الدوائي السوري + جمل المعجم) أعاد «أقرب مصطلح» بلا حارس كتابة 44.55 كلمة لكل ألف عند 0.85 («الدم → القدم» ×707). الوضع الافتراضي (حرف واحد متشابه + مفردات عامة) اقترح 26 (0.14 لكل ألف): 6 صحيحة و20 ظالمة — لهذا `apply` لا يمسّ `OCRResult.text` والمراجع يقرر.
+
 ## التثبيت
 ```bash
-pip install -e ".[dev,preprocess,benchmarks]"   # لتشغيل مجموعة الاختبارات كاملة (كما في CI)
+pip install -e ".[dev,preprocess,benchmarks,golden,pdf]"   # لتشغيل مجموعة الاختبارات كاملة (كما في CI)
 # optional engines / modules
 pip install -e ".[tesseract]"   # pytesseract
 pip install -e ".[paddle]"      # PaddleOCR
 pip install -e ".[easyocr]"     # EasyOCR
 pip install -e ".[preprocess]"  # opencv-headless + imagehash + rapidfuzz
 pip install -e ".[benchmarks]"  # rapidfuzz + click + rich
+pip install -e ".[dictionaries]"  # rapidfuzz (يُسرّع lookup؛ وبدونها difflib)
+pip install -e ".[pdf]"         # pymupdf — لتحميل PDF في ocr_core.io
 pip install -e ".[all]"         # الكل
 ```
 
@@ -76,6 +86,58 @@ fixed = fix_scan("scan.png")  # crop → deskew → rotate → denoise → enhan
 from ocr_core.postprocess.field_extractor import ArabicMedicalFieldExtractor
 fields = ArabicMedicalFieldExtractor().extract_fields(fixed_text)
 ```
+
+### تحميل المستندات والتصحيح المعجمي (النواة الموحّدة)
+```python
+from ocr_core.io import DocumentLoader
+pages = DocumentLoader(dpi=300).load("scan.pdf")   # [LoadedPage(index, image_path, …)] بترتيب القراءة
+# غياب PyMuPDF → OptionalDependencyError تذكر: pip install "marathon-ocr-core[pdf]"
+
+from ocr_core.dictionaries import MedicalDictionary
+from ocr_core.postprocess import DictionaryCorrector
+
+# لا تُشحن بيانات مع الحزمة: المعجم من مستودعه (arabic-medical-glossary مثلاً) والترخيص يبقى هناك
+terms = MedicalDictionary.from_path("/path/to/glossary.csv")        # أو المتغير البيئي OMNI_DICT_PATH
+vocab = MedicalDictionary.from_path("/path/to/frequency_list.txt")   # مفردات عامة إلزامية: تحمي الكلمات السليمة
+corrector = DictionaryCorrector(terms, vocab)                       # الدليل الافتراضي: حرف واحد متشابه
+
+reviewed = corrector.apply(result)          # result: OCRResult — النص الخام محفوظ حرفياً
+reviewed.meta["corrected_text"]             # النص بعد الاقتراحات
+reviewed.meta["dict_corrections"]           # [{"from","to","start","end","similarity","evidence"}, …]
+reviewed.meta["dict_correction_mode"]       # "visual"
+
+# وضع التشابه (opt-in صريح) للمراجعة فقط: استرجاع أعلى وضرر أكبر (13.71 لكل ألف كلمة مع المفردات)
+reviewer = DictionaryCorrector(terms, vocab, similarity=0.85)
+```
+القاموس يخزّن شكل المصطلح كما ورد: الخطأ يُصحَّح في الكلمة أو في جذرها بعد نزع حرف عطف/جر أو ضمير متصل («وبطانه» → «وبطانة»)، ولا تُنزع أداة التعريف. تُتخطّى بتحذير ملفات تفريغ صفحات OCR والرؤوس بلا عمود مصطلح ومؤشرات Git LFS، ويُرفض معجم فارغ. قبل توزيع أي قائمة تكرر مع منتجك تحقق من ترخيصها.
+
+## منظومة المستودعات (العامة)
+
+النواة تستهلك البيانات من مستودعاتها ولا تستنسخها، والتطبيقات تستهلك النواة. «الحالة» موثّقة فقط مما هو مذكور في وصف المستودع أو في README النواة أو سجلها؛ ما ليس كذلك فلا رابط كود مباشر حتى الآن.
+
+| المستودع | الدور (من وصفه) | الحالة مع ocr-core |
+|---|---|---|
+| [ocr-core](https://github.com/DrAbdulmalek/ocr-core) | محرك القواعد + التصحيحات العربية + المحركات + المعالجة + القياس + القاموس | النواة |
+| [marathon-suite](https://github.com/DrAbdulmalek/marathon-suite) | منسّق رفيع — يثبّت ocr-core وtranslation-core ويملك عقد الجسر | مستهلك مباشر (pin) |
+| [translation-core](https://github.com/DrAbdulmalek/translation-core) | محرك الترجمة المشترك | نواة شقيقة عبر marathon-suite |
+| [arabic-medical-glossary](https://github.com/DrAbdulmalek/arabic-medical-glossary) | معاجم طبية عربي-إنجليزي من النشرات الدوائية والمراجع | مصدر بيانات `ocr_core.dictionaries` |
+| [omni-medical-dictionaries](https://github.com/DrAbdulmalek/omni-medical-dictionaries) | مجموعات معاجم عربي-إنجليزي + Scanner Fixer v2.1 | مصدر بيانات (ملفات تفريغ الصفحات فيها يُتخطّاها المُحمِّل) |
+| [medical-ocr-ground-truth](https://github.com/DrAbdulmalek/medical-ocr-ground-truth) | بيانات مرجعية متحققة + توليد قواميس تلقائي | بيانات وتقييم |
+| [medical-ocr-benchmarks](https://github.com/DrAbdulmalek/medical-ocr-benchmarks) | بوابة جودة CER/WER | تقييم |
+| [medical-ocr-trainer](https://github.com/DrAbdulmalek/medical-ocr-trainer) · [medical-ocr-trainer-hf](https://github.com/DrAbdulmalek/medical-ocr-trainer-hf) · [medical-ocr-training-hub](https://github.com/DrAbdulmalek/medical-ocr-training-hub) | جمع بيانات HITL ونشرها وحلقة تحسين مستمرة | بيانات |
+| [scanner-fixer](https://github.com/DrAbdulmalek/scanner-fixer) | تطبيع الصور قبل OCR | وظيفته داخل `ocr_core.preprocess` (PR #6) |
+| [marathon_ted_pipeline](https://github.com/DrAbdulmalek/marathon_ted_pipeline) | منصة استخراج وترجمة ونشر (TED/PDF/EPUB) | مدمج (PR #14: shim + pin) |
+| [medical-rag-ar](https://github.com/DrAbdulmalek/medical-rag-ar) | RAG طبي عربي | مبني على ocr-core + المعجم |
+| [arabic-medical-handwriting](https://github.com/DrAbdulmalek/arabic-medical-handwriting) · [arabic-handwriting-ocr-toolkit](https://github.com/DrAbdulmalek/arabic-handwriting-ocr-toolkit) | OCR الخط اليدوي الطبي | مستهلكان لعقد OCRResult |
+| [omni-medical-suite](https://github.com/DrAbdulmalek/omni-medical-suite) | المنصة الموحدة (Next.js + FastAPI + Gradio) | استبدال المكرّرات باستهلاك ocr-core — غير مكتمل |
+| [glossary-api](https://github.com/DrAbdulmalek/glossary-api) | REST API لإدارة المعجم الطبي | واجهة بيانات |
+| [medical-ocr-demo](https://github.com/DrAbdulmalek/medical-ocr-demo) · [medical-handwriting-ocr](https://github.com/DrAbdulmalek/medical-handwriting-ocr) | عروض توضيحية (HF Space) | — |
+| [OmniFile_Processor](https://github.com/DrAbdulmalek/OmniFile_Processor) | مجموعة OCR وتجهيز مستندات للعربية | — |
+| [arabic-medical-ocr-baseline](https://github.com/DrAbdulmalek/arabic-medical-ocr-baseline) | بطاقة نموذج لمعمارية ensemble | مرجع معماري |
+| [ortho-align](https://github.com/DrAbdulmalek/ortho-align) · [orthopaedic-knowledge-system](https://github.com/DrAbdulmalek/orthopaedic-knowledge-system) · [orthopaedic-translation-system](https://github.com/DrAbdulmalek/orthopaedic-translation-system) | محاذاة جمل EN-AR ومعرفة وترجمة عظمية | — |
+| [telegram-tools](https://github.com/DrAbdulmalek/telegram-tools) | أدوات تيليجرام لمعاجم ثنائية اللغة | بيانات |
+| [finereader-ocr-apk-analysis](https://github.com/DrAbdulmalek/finereader-ocr-apk-analysis) | تحليل هندسي عكسي ساكن لمحرك FineReader (توثيق) | بحث (clean-room) |
+| [radiology-ai-platform](https://github.com/DrAbdulmalek/radiology-ai-platform) | تقارير إشعاعية عربية من DICOM (تخطيط) | مجال مجاور |
 
 ## المصدر والترخيص
 معظم الوحدات منقولة من [omni-medical-suite](https://github.com/DrAbdulmalek/omni-medical-suite) (MIT) مع انحرافات موثقة داخل docstrings كل وحدة — التفاصيل في PR #6.

@@ -1,0 +1,147 @@
+"""تحميل الوثائق الموحّد — الصور تمر كما هي وصفحات PDF تُصيَّر إلى PNG (المرحلة 1).
+
+ملف PDF الاختباري مكتوب باليد (بلا حزمة خارجية): صفحات 200×100 نقطة، فيكون حجم
+الصورة المتوقع قابلاً للحساب من DPI: 72 → 200×100 و144 → 400×200.
+"""
+import importlib.util
+import shutil
+import sys
+
+import pytest
+from PIL import Image
+
+from ocr_core.io import DocumentLoader, LoadedPage, OptionalDependencyError
+
+
+def _write_pdf(path, pages=2, size=(200, 100)):
+    """Minimal valid PDF: catalog, one pages node, blank pages, xref table."""
+    kids = " ".join(f"{number} 0 R" for number in range(3, 3 + pages))
+    objects = ["<< /Type /Catalog /Pages 2 0 R >>",
+               f"<< /Type /Pages /Kids [{kids}] /Count {pages} >>"]
+    objects += [f"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 {size[0]} {size[1]}] >>"] * pages
+    out = bytearray(b"%PDF-1.4\n")
+    offsets = []
+    for number, body in enumerate(objects, 1):
+        offsets.append(len(out))
+        out += f"{number} 0 obj\n{body}\nendobj\n".encode()
+    xref = len(out)
+    out += f"xref\n0 {len(objects) + 1}\n0000000000 65535 f \n".encode()
+    out += "".join(f"{offset:010d} 00000 n \n" for offset in offsets).encode()
+    out += (f"trailer\n<< /Size {len(objects) + 1} /Root 1 0 R >>\n"
+            f"startxref\n{xref}\n%%EOF\n").encode()
+    path.write_bytes(bytes(out))
+    return path
+
+
+def _pymupdf_available():
+    return (importlib.util.find_spec("pymupdf") is not None
+            or importlib.util.find_spec("fitz") is not None)
+
+
+needs_pymupdf = pytest.mark.skipif(
+    not _pymupdf_available(), reason="PyMuPDF optional: pip install marathon-ocr-core[pdf]")
+
+
+# -- الصور ------------------------------------------------------------------------
+
+@pytest.mark.parametrize("name", ["x.png", "X.JPG", "scan.jpeg", "p.tiff", "a.tif",
+                                  "b.bmp", "c.gif", "d.webp"])
+def test_images_pass_through_untouched(tmp_path, name):
+    path = tmp_path / name
+    path.write_bytes(b"")
+    pages = DocumentLoader().load(path)
+    assert pages == [LoadedPage(0, path, path, None)]
+    assert list(tmp_path.iterdir()) == [path]  # لا شيء يُكتب بجانب الصورة
+
+
+# -- التحقق قبل أي عمل ---------------------------------------------------------------
+
+def test_missing_file_raises(tmp_path):
+    with pytest.raises(FileNotFoundError, match="الملف غير موجود"):
+        DocumentLoader().load(tmp_path / "nope.png")
+
+
+def test_unsupported_suffix_raises(tmp_path):
+    path = tmp_path / "report.docx"
+    path.write_bytes(b"")
+    with pytest.raises(ValueError, match="نوع ملف غير مدعوم"):
+        DocumentLoader().load(path)
+
+
+@pytest.mark.parametrize("bad", [0, -5, True, "300", 2.5])
+def test_invalid_dpi_raises(bad):
+    with pytest.raises(ValueError, match="dpi"):
+        DocumentLoader(dpi=bad)
+
+
+def test_default_dpi_is_300():
+    assert DocumentLoader().dpi == 300
+
+
+@pytest.mark.parametrize("bad", [0, -1, True, 1.5, "2"])
+def test_invalid_max_pages_raises_before_reading_any_file(tmp_path, bad):
+    with pytest.raises(ValueError, match="max_pages"):
+        DocumentLoader().load(tmp_path / "nope.pdf", max_pages=bad)
+
+
+# -- PDF ------------------------------------------------------------------------------
+
+def test_pdf_without_pymupdf_fails_with_the_extra_name(tmp_path, monkeypatch):
+    monkeypatch.setitem(sys.modules, "pymupdf", None)
+    monkeypatch.setitem(sys.modules, "fitz", None)
+    path = _write_pdf(tmp_path / "doc.pdf")
+    assert issubclass(OptionalDependencyError, RuntimeError)
+    with pytest.raises(OptionalDependencyError, match=r"marathon-ocr-core\[pdf\]"):
+        DocumentLoader().load(path)
+    assert list(tmp_path.iterdir()) == [path]  # لا مجلد مؤقت يُترك خلف الفشل
+
+
+@needs_pymupdf
+def test_pdf_renders_every_page_in_reading_order(tmp_path):
+    pdf = _write_pdf(tmp_path / "doc.pdf", pages=3)
+    out = tmp_path / "out"
+    pages = DocumentLoader(dpi=72).load(pdf, out_dir=out)
+    assert [(page.index, page.source, page.dpi) for page in pages] == [(i, pdf, 72) for i in range(3)]
+    assert [page.image_path.name for page in pages] == ["doc_p0001.png", "doc_p0002.png", "doc_p0003.png"]
+    assert sorted(q.name for q in out.iterdir()) == ["doc_p0001.png", "doc_p0002.png", "doc_p0003.png"]
+    with Image.open(pages[0].image_path) as image:
+        assert image.size == (200, 100)
+
+
+@needs_pymupdf
+def test_pdf_max_pages_limits_rendering(tmp_path):
+    out = tmp_path / "out"
+    pages = DocumentLoader(dpi=72).load(_write_pdf(tmp_path / "doc.pdf", pages=3),
+                                       out_dir=out, max_pages=2)
+    assert [page.index for page in pages] == [0, 1]
+    assert sorted(q.name for q in out.iterdir()) == ["doc_p0001.png", "doc_p0002.png"]
+
+
+@needs_pymupdf
+def test_pdf_dpi_scales_the_rendered_image(tmp_path):
+    pages = DocumentLoader(dpi=144).load(_write_pdf(tmp_path / "doc.pdf", pages=1),
+                                         out_dir=tmp_path / "out")
+    assert pages[0].dpi == 144
+    with Image.open(pages[0].image_path) as image:
+        assert image.size == (400, 200)
+
+
+@needs_pymupdf
+def test_pdf_without_out_dir_never_writes_next_to_the_document(tmp_path):
+    pdf = _write_pdf(tmp_path / "scan.pdf", pages=1)
+    pages = DocumentLoader(dpi=72).load(pdf)
+    out = pages[0].image_path.parent
+    try:
+        assert pages[0].image_path.is_file()
+        assert out != tmp_path and out.name.startswith("ocr_core_")
+        assert [q.name for q in tmp_path.iterdir()] == ["scan.pdf"]
+    finally:
+        shutil.rmtree(out, ignore_errors=True)
+
+
+@needs_pymupdf
+def test_broken_pdf_fails_visibly(tmp_path):
+    path = tmp_path / "bad.pdf"
+    path.write_bytes(b"not a pdf at all")
+    with pytest.raises(RuntimeError):
+        DocumentLoader().load(path)
