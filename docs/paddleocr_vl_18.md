@@ -10,74 +10,89 @@ recognition.
 
 ## Installation isolation
 
-The optional extra is:
+Install in a dedicated virtual environment:
 
-```bash
-pip install "marathon-ocr-core[paddle-vl]"
-```
+    pip install "marathon-ocr-core[paddle-vl]"
 
-It installs PaddleOCR 3.8.x with the document-parser extra. Keep it in a
-dedicated virtual environment while the existing `[paddle]` extra and
-`PaddleEngine` are still on the legacy API path. Do not install `[paddle]`
-and `[paddle-vl]` together until a separate PaddleOCR 3.x compatibility audit
-has verified the legacy engine.
+The extra installs PaddleOCR 3.8.x with the document-parser extra. Keep it
+separate from the legacy [paddle] extra until a compatibility audit verifies
+the PaddleOCR 3.x API against the existing PaddleEngine. The legacy [all]
+extra is pinned to PaddleOCR 2.x and does not include this VLM extra.
 
 Python 3.10+ is required by this repository. Upstream PaddleOCR 3.8 requires
 Python 3.9+ and PaddleX 3.8.x.
 
-## Usage
+## Local model assets are mandatory
 
-```python
-from ocr_core.engines.paddle_vl import PaddleOCRVL18Engine
+The adapter deliberately does not allow PaddleOCR's implicit model-download
+fallback. Before inference, stage these model directories locally and pass
+their paths explicitly:
 
-engine = PaddleOCRVL18Engine(
-    use_layout_deform=True,
-    use_doc_orientation_classify=True,
-    use_doc_unwarping=True,
-)  # pipeline/model loading is lazy
-result = engine.process_image("document.png")
+- Layout model directory (PP-DocLayoutV4).
+- Multimodal recognition model directory (PaddleOCR-VL-1.8-0.9B).
 
-if result.ok:
-    print(result.text)  # Markdown
-    print(result.meta["page_results"])
-```
+Example:
 
-For multi-page PDFs, cross-page table/title restructuring is opt-in because
-the upstream post-processing bundle may be downloaded on first use:
+    from ocr_core.engines.paddle_vl import PaddleOCRVL18Engine
 
-```python
-engine = PaddleOCRVL18Engine(restructure_pages=True)
-result = engine.process_pdf("document.pdf")
-```
+    engine = PaddleOCRVL18Engine(
+        layout_detection_model_dir="/models/PP-DocLayoutV4",
+        vl_rec_model_dir="/models/PaddleOCR-VL-1.8-0.9B",
+    )
+    result = engine.process_image("document.png")
 
-The current adapter rejects `max_pages` rather than silently processing more
-pages than requested. Split or render a PDF explicitly if a page cap is needed.
+Missing, empty, or symlinked model directories fail closed before the PaddleOCR
+pipeline is initialized. The adapter passes the explicit paths through the
+documented PaddleOCR 3.8 API. It does not download weights or install models.
 
-## Runtime and network behavior
+Document orientation classification and document unwarping are disabled by
+default, matching the upstream defaults. To enable either, stage its model
+directory too and pass both the path and the corresponding use_* flag:
+
+    engine = PaddleOCRVL18Engine(
+        layout_detection_model_dir="/models/PP-DocLayoutV4",
+        vl_rec_model_dir="/models/PaddleOCR-VL-1.8-0.9B",
+        doc_orientation_classify_model_dir="/models/DocOrientation",
+        doc_unwarping_model_dir="/models/DocUnwarping",
+        use_doc_orientation_classify=True,
+        use_doc_unwarping=True,
+    )
+
+Layout deformation correction is also opt-in through use_layout_deform=True.
+
+## Multi-page restructuring
+
+Cross-page table/title restructuring is opt-in. The upstream documentation
+states that its post-processing bundle may otherwise be downloaded on first
+use. To keep this adapter fail-closed, pre-stage the bundle and set
+PADDLEX_DOC_POSTPROCESS_MODELS to the local directory containing a regular
+bundle.json file before using restructure_pages=True.
+
+The adapter rejects max_pages rather than silently processing more pages than
+requested. Split or render a PDF explicitly if a page cap is needed.
+
+## Runtime and network boundaries
 
 - Importing this adapter does not import PaddleOCR or download model weights.
-- The first inference initializes the upstream pipeline and may download model
-  assets from upstream model hosting. Pre-stage and configure the model cache
-  for offline operation.
-- No document is sent to a remote OCR API by this adapter. Inference is through
-  the local PaddleOCR runtime configured by the user.
-- Upstream documents x64 CPU inference as supported through the manual
-  PaddlePaddle or Transformers paths. The high-performance serving (HPS)
-  deployment is a separate NVIDIA-GPU-only option; do not confuse that serving
-  architecture with the local CPU inference path.
+- Inference requires explicit local model directories; missing model paths do
+  not fall back to upstream downloads.
+- No remote OCR API or inference service is configured by this adapter.
+- This is not a process-wide network sandbox. Validate network behavior
+  separately in the target environment if strict offline assurance is needed.
+- Upstream documents x64 CPU inference as supported through manual PaddlePaddle
+  or Transformers paths. High-performance serving (HPS) is a separate
+  NVIDIA-GPU-only option; do not confuse that serving architecture with local
+  CPU inference.
 - CPU support does not guarantee acceptable speed or memory use on every
   processor. Benchmark the full pipeline on the target machine before use.
-- Page correction is enabled by default in this adapter: layout deformation,
-  document orientation classification, and document unwarping. These options
-  can be disabled through the constructor for controlled comparisons.
 
 ## Output contract
 
-- `OCRResult.text` contains Markdown.
-- `OCRResult.meta.page_results` preserves page indices and selected layout
-  block fields: bounding box, label, content, block ID, and reading order.
-- `OCRResult.confidence` remains `0.0` and
-  `confidence_status="unknown"`; no calibrated confidence is fabricated.
+- OCRResult.text contains Markdown.
+- OCRResult.meta.page_results preserves page indices and selected layout block
+  fields: bounding box, label, content, block ID, and reading order.
+- OCRResult.confidence remains 0.0 and confidence_status="unknown"; no
+  calibrated confidence is fabricated.
 - No output files are written automatically.
 
 ## Medical validation gate

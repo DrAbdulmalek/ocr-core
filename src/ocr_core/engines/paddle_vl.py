@@ -3,12 +3,13 @@
 Install in an isolated environment with:
     pip install "marathon-ocr-core[paddle-vl]"
 
-This adapter does not download weights at import time. The upstream pipeline may
-download model assets on first inference unless an offline model cache is set up.
+This adapter is local-assets-only: model directories must be pre-staged by the
+user. It does not use PaddleOCR's implicit model-download fallback.
 """
 from __future__ import annotations
 
 import importlib
+import os
 import time
 from pathlib import Path
 from typing import Any, Mapping
@@ -16,23 +17,78 @@ from typing import Any, Mapping
 from ocr_core.engines.base import OCREngine, OCRResult
 
 
+def _local_model_dir(label: str, value: str | Path | None) -> str:
+    """Resolve a pre-staged model directory; reject missing/empty/symlink paths."""
+    if value is None or not str(value).strip():
+        raise ValueError(
+            f"{label} must point to a pre-staged local model directory; "
+            "implicit model downloads are disabled."
+        )
+    path = Path(value).expanduser()
+    if path.is_symlink():
+        raise ValueError(f"{label} must not be a symlink: {path}")
+    try:
+        resolved = path.resolve(strict=True)
+    except OSError as exc:
+        raise ValueError(f"{label} does not exist: {path}") from exc
+    if not resolved.is_dir():
+        raise ValueError(f"{label} is not a directory: {resolved}")
+    try:
+        next(resolved.iterdir())
+    except StopIteration as exc:
+        raise ValueError(f"{label} is empty: {resolved}") from exc
+    return str(resolved)
+
+
+def _local_postprocess_bundle() -> str:
+    """Require the documented offline multi-page post-processing bundle."""
+    value = os.environ.get("PADDLEX_DOC_POSTPROCESS_MODELS", "").strip()
+    if not value:
+        raise ValueError(
+            "restructure_pages requires PADDLEX_DOC_POSTPROCESS_MODELS to point "
+            "to a pre-staged local directory containing bundle.json."
+        )
+    path = Path(value).expanduser()
+    if path.is_symlink():
+        raise ValueError("PADDLEX_DOC_POSTPROCESS_MODELS must not be a symlink.")
+    try:
+        resolved = path.resolve(strict=True)
+    except OSError as exc:
+        raise ValueError("PADDLEX_DOC_POSTPROCESS_MODELS directory does not exist.") from exc
+    bundle = resolved / "bundle.json"
+    if not resolved.is_dir() or bundle.is_symlink() or not bundle.is_file():
+        raise ValueError(
+            "PADDLEX_DOC_POSTPROCESS_MODELS must be a directory containing a regular bundle.json."
+        )
+    return str(resolved)
+
+
 class PaddleOCRVL18Engine(OCREngine):
     """PaddleOCR-VL-1.8 adapter preserving Markdown and layout block metadata.
 
     Confidence is always 0.0 (unknown): the VLM output does not provide a
-    calibrated document-level OCR confidence score.
+    calibrated document-level OCR confidence score. All model assets must
+    already exist locally before the engine is initialized.
     """
 
     name = "paddleocr-vl-1.8"
 
     def __init__(
         self,
+        layout_detection_model_dir: str | Path | None = None,
+        vl_rec_model_dir: str | Path | None = None,
+        doc_orientation_classify_model_dir: str | Path | None = None,
+        doc_unwarping_model_dir: str | Path | None = None,
         device: str | None = None,
         restructure_pages: bool = False,
-        use_layout_deform: bool = True,
-        use_doc_orientation_classify: bool = True,
-        use_doc_unwarping: bool = True,
+        use_layout_deform: bool = False,
+        use_doc_orientation_classify: bool = False,
+        use_doc_unwarping: bool = False,
     ) -> None:
+        self.layout_detection_model_dir = layout_detection_model_dir
+        self.vl_rec_model_dir = vl_rec_model_dir
+        self.doc_orientation_classify_model_dir = doc_orientation_classify_model_dir
+        self.doc_unwarping_model_dir = doc_unwarping_model_dir
         self.device = device
         self.restructure_pages_enabled = bool(restructure_pages)
         self.use_layout_deform = bool(use_layout_deform)
@@ -52,6 +108,35 @@ class PaddleOCRVL18Engine(OCREngine):
     def _get_pipeline(self):
         if self._pipeline is not None:
             return self._pipeline
+
+        # Validate every model component before importing/initializing PaddleX.
+        # Passing None for these upstream model_dir parameters permits an
+        # implicit download, so missing paths must fail closed here.
+        kwargs: dict[str, Any] = {
+            "pipeline_version": "v1.8",
+            "layout_detection_model_dir": _local_model_dir(
+                "layout_detection_model_dir", self.layout_detection_model_dir
+            ),
+            "vl_rec_model_dir": _local_model_dir(
+                "vl_rec_model_dir", self.vl_rec_model_dir
+            ),
+            "use_doc_orientation_classify": self.use_doc_orientation_classify,
+            "use_doc_unwarping": self.use_doc_unwarping,
+        }
+        if self.use_doc_orientation_classify:
+            kwargs["doc_orientation_classify_model_dir"] = _local_model_dir(
+                "doc_orientation_classify_model_dir",
+                self.doc_orientation_classify_model_dir,
+            )
+        if self.use_doc_unwarping:
+            kwargs["doc_unwarping_model_dir"] = _local_model_dir(
+                "doc_unwarping_model_dir", self.doc_unwarping_model_dir
+            )
+        if self.restructure_pages_enabled:
+            _local_postprocess_bundle()
+        if self.device:
+            kwargs["device"] = self.device
+
         try:
             module = importlib.import_module("paddleocr")
             pipeline_cls = getattr(module, "PaddleOCRVL")
@@ -61,9 +146,6 @@ class PaddleOCRVL18Engine(OCREngine):
                 "'marathon-ocr-core[paddle-vl]' in a dedicated environment."
             ) from exc
 
-        kwargs: dict[str, Any] = {"pipeline_version": "v1.8"}
-        if self.device:
-            kwargs["device"] = self.device
         self._pipeline = pipeline_cls(**kwargs)
         return self._pipeline
 
@@ -215,6 +297,7 @@ class PaddleOCRVL18Engine(OCREngine):
                     "output_format": "markdown",
                     "confidence_status": "unknown",
                     "restructure_pages": did_restructure,
+                    "local_model_assets": True,
                     "page_results": page_meta,
                 },
             )

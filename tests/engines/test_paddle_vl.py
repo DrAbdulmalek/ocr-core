@@ -12,6 +12,24 @@ class FakePage:
         self.json = payload or {}
 
 
+def _model_dirs(tmp_path, names=("layout", "vl")):
+    result = {}
+    for name in names:
+        path = tmp_path / name
+        path.mkdir()
+        (path / "model.pdparams").write_text("synthetic", encoding="utf-8")
+        result[name] = path
+    return result
+
+
+def _engine(dirs, **kwargs):
+    return PaddleOCRVL18Engine(
+        layout_detection_model_dir=dirs["layout"],
+        vl_rec_model_dir=dirs["vl"],
+        **kwargs,
+    )
+
+
 def test_adapter_import_is_lazy_and_confidence_is_unknown():
     engine = PaddleOCRVL18Engine()
     assert engine._pipeline is None
@@ -52,21 +70,36 @@ def test_extract_text_from_layout_blocks_when_markdown_missing():
     assert len(blocks) == 1
 
 
-def test_process_image_uses_v18_and_preserves_structured_metadata(tmp_path, monkeypatch):
+def test_missing_local_model_dirs_fail_closed_before_provider_init(tmp_path, monkeypatch):
     image = tmp_path / "synthetic.png"
     image.write_bytes(b"synthetic-only-placeholder")
+    calls = []
 
     class FakePipeline:
         def __init__(self, **kwargs):
-            assert kwargs == {"pipeline_version": "v1.8"}
+            calls.append(kwargs)
+
+    monkeypatch.setitem(
+        sys.modules, "paddleocr", types.SimpleNamespace(PaddleOCRVL=FakePipeline)
+    )
+    result = PaddleOCRVL18Engine().process_image(image)
+    assert not result.ok
+    assert "pre-staged local model directory" in result.error
+    assert calls == []
+
+
+def test_process_image_passes_only_local_model_dirs_and_defaults_off(tmp_path, monkeypatch):
+    image = tmp_path / "synthetic.png"
+    image.write_bytes(b"synthetic-only-placeholder")
+    dirs = _model_dirs(tmp_path)
+    calls = {}
+
+    class FakePipeline:
+        def __init__(self, **kwargs):
+            calls["init"] = kwargs
 
         def predict(self, path, **kwargs):
-            assert path == str(image)
-            assert kwargs == {
-                "use_layout_deform": True,
-                "use_doc_orientation_classify": True,
-                "use_doc_unwarping": True,
-            }
+            calls["predict"] = kwargs
             return [FakePage(
                 {"markdown_texts": ["# تقرير", "نص اصطناعي"]},
                 {"parsing_res_list": [
@@ -77,18 +110,124 @@ def test_process_image_uses_v18_and_preserves_structured_metadata(tmp_path, monk
     monkeypatch.setitem(
         sys.modules, "paddleocr", types.SimpleNamespace(PaddleOCRVL=FakePipeline)
     )
-    result = PaddleOCRVL18Engine().process_image(image)
+    result = _engine(dirs).process_image(image)
     assert result.ok
     assert result.text == "# تقرير\n\nنص اصطناعي"
     assert result.confidence == 0.0
     assert result.meta["confidence_status"] == "unknown"
-    assert result.meta["model"] == "PaddleOCR-VL-1.8-0.9B"
-    assert result.meta["page_results"][0]["layout_blocks"][0]["block_label"] == "title"
+    assert result.meta["local_model_assets"] is True
+    assert calls["init"]["pipeline_version"] == "v1.8"
+    assert calls["init"]["layout_detection_model_dir"] == str(dirs["layout"].resolve())
+    assert calls["init"]["vl_rec_model_dir"] == str(dirs["vl"].resolve())
+    assert calls["init"]["use_doc_orientation_classify"] is False
+    assert calls["init"]["use_doc_unwarping"] is False
+    assert calls["predict"] == {
+        "use_layout_deform": False,
+        "use_doc_orientation_classify": False,
+        "use_doc_unwarping": False,
+    }
 
 
-def test_pdf_restructuring_is_opt_in(tmp_path, monkeypatch):
+def test_enabled_optional_models_require_local_dirs(tmp_path, monkeypatch):
+    image = tmp_path / "synthetic.png"
+    image.write_bytes(b"synthetic-only-placeholder")
+    dirs = _model_dirs(tmp_path)
+    calls = []
+
+    class FakePipeline:
+        def __init__(self, **kwargs):
+            calls.append(kwargs)
+
+    monkeypatch.setitem(
+        sys.modules, "paddleocr", types.SimpleNamespace(PaddleOCRVL=FakePipeline)
+    )
+    result = _engine(dirs, use_doc_orientation_classify=True).process_image(image)
+    assert not result.ok
+    assert "doc_orientation_classify_model_dir" in result.error
+    assert calls == []
+
+
+def test_optional_model_dirs_are_passed_when_enabled(tmp_path, monkeypatch):
+    image = tmp_path / "synthetic.png"
+    image.write_bytes(b"synthetic-only-placeholder")
+    dirs = _model_dirs(tmp_path, ("layout", "vl", "orientation", "unwarping"))
+    calls = []
+
+    class FakePipeline:
+        def __init__(self, **kwargs):
+            calls.append(kwargs)
+
+        def predict(self, path, **kwargs):
+            return [FakePage({"text": "synthetic output"})]
+
+    monkeypatch.setitem(
+        sys.modules, "paddleocr", types.SimpleNamespace(PaddleOCRVL=FakePipeline)
+    )
+    engine = _engine(
+        dirs,
+        doc_orientation_classify_model_dir=dirs["orientation"],
+        doc_unwarping_model_dir=dirs["unwarping"],
+        use_doc_orientation_classify=True,
+        use_doc_unwarping=True,
+    )
+    result = engine.process_image(image)
+    assert result.ok
+    assert calls[0]["doc_orientation_classify_model_dir"] == str(dirs["orientation"].resolve())
+    assert calls[0]["doc_unwarping_model_dir"] == str(dirs["unwarping"].resolve())
+
+
+def test_symlink_model_dir_is_rejected(tmp_path, monkeypatch):
+    image = tmp_path / "synthetic.png"
+    image.write_bytes(b"synthetic-only-placeholder")
+    dirs = _model_dirs(tmp_path)
+    link = tmp_path / "layout-link"
+    link.symlink_to(dirs["layout"], target_is_directory=True)
+    calls = []
+
+    class FakePipeline:
+        def __init__(self, **kwargs):
+            calls.append(kwargs)
+
+    monkeypatch.setitem(
+        sys.modules, "paddleocr", types.SimpleNamespace(PaddleOCRVL=FakePipeline)
+    )
+    result = PaddleOCRVL18Engine(
+        layout_detection_model_dir=link,
+        vl_rec_model_dir=dirs["vl"],
+    ).process_image(image)
+    assert not result.ok
+    assert "must not be a symlink" in result.error
+    assert calls == []
+
+
+def test_pdf_restructuring_requires_local_bundle(tmp_path, monkeypatch):
     pdf = tmp_path / "synthetic.pdf"
     pdf.write_bytes(b"%PDF-synthetic")
+    dirs = _model_dirs(tmp_path)
+    monkeypatch.delenv("PADDLEX_DOC_POSTPROCESS_MODELS", raising=False)
+    calls = []
+
+    class FakePipeline:
+        def __init__(self, **kwargs):
+            calls.append(kwargs)
+
+    monkeypatch.setitem(
+        sys.modules, "paddleocr", types.SimpleNamespace(PaddleOCRVL=FakePipeline)
+    )
+    result = _engine(dirs, restructure_pages=True).process_pdf(pdf)
+    assert not result.ok
+    assert "PADDLEX_DOC_POSTPROCESS_MODELS" in result.error
+    assert calls == []
+
+
+def test_pdf_restructuring_uses_local_bundle_when_configured(tmp_path, monkeypatch):
+    pdf = tmp_path / "synthetic.pdf"
+    pdf.write_bytes(b"%PDF-synthetic")
+    dirs = _model_dirs(tmp_path)
+    bundle = tmp_path / "postprocess"
+    bundle.mkdir()
+    (bundle / "bundle.json").write_text("{}", encoding="utf-8")
+    monkeypatch.setenv("PADDLEX_DOC_POSTPROCESS_MODELS", str(bundle))
 
     calls = {"restructured": 0}
 
@@ -97,7 +236,6 @@ def test_pdf_restructuring_is_opt_in(tmp_path, monkeypatch):
             pass
 
         def predict(self, path, **kwargs):
-            assert kwargs["use_layout_deform"] is True
             return [FakePage({"text": "صفحة 1"}), FakePage({"text": "صفحة 2"})]
 
         def restructure_pages(self, pages):
@@ -107,7 +245,7 @@ def test_pdf_restructuring_is_opt_in(tmp_path, monkeypatch):
     monkeypatch.setitem(
         sys.modules, "paddleocr", types.SimpleNamespace(PaddleOCRVL=FakePipeline)
     )
-    result = PaddleOCRVL18Engine(restructure_pages=True).process_pdf(pdf)
+    result = _engine(dirs, restructure_pages=True).process_pdf(pdf)
     assert result.ok
     assert calls["restructured"] == 1
     assert result.text == "مستند معاد التنظيم"
