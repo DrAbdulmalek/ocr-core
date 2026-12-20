@@ -86,7 +86,7 @@ paddleocr doc_parser -i document.pdf --pipeline_version v1.8 --save_path output
 |---|---|---|
 | Tesseract | OCR نصي تقليدي (أسطر/صفحات) — لا تحليل بنية مستند | Apache-2.0 (tesseract-ocr/tesseract) |
 | PaddleOCR الكلاسيكي | OCR نصي عالي الأداء متعدد اللغات — لا محلل مستندات VLM | Apache-2.0 (PaddlePaddle/PaddleOCR) |
-| EasyOCR | OCR نصي مبني على PyTorch — لا تخطيط/ترتيب قراءة | MIT (JaidedAI/EasyOCR) |
+| EasyOCR | OCR نصي مبني على PyTorch — لا تخطيط/ترتيب قراءة | Apache-2.0 (JaidedAI/EasyOCR) |
 | jina-ocr-v1 | محرك VLM المتكامل حالياً في المستودع | راجع `docs/jina_ocr_v1.md` (رخصة الكود والأوزان منفصلتان هناك) |
 | Surya | OCR + تحليل تخطيط + ترتيب قراءة + جداول في 90+ لغة | Apache-2.0 (VikParuchuri/surya) |
 | Docling | تحويل مستندات إلى مخرجات جاهزة لأنظمة genAI | MIT (DS4SD/docling) |
