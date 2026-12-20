@@ -113,8 +113,9 @@ def test_run_emits_aggregate_only_and_keeps_case_content_private(tmp_path, monke
     class FakeEngine:
         name = "paddleocr-vl-1.8"
 
-        def __init__(self, device=None):
-            pass
+        def __init__(self, device=None, layout_detection_model_dir=None, vl_rec_model_dir=None):
+            assert layout_detection_model_dir == "/models/layout"
+            assert vl_rec_model_dir == "/models/vl"
 
         def process_image(self, path):
             return SimpleNamespace(
@@ -125,7 +126,11 @@ def test_run_emits_aggregate_only_and_keeps_case_content_private(tmp_path, monke
 
     monkeypatch.setattr(paddle_vl, "PaddleOCRVL18Engine", FakeEngine)
     output = tmp_path / "aggregate.json"
-    MODULE.run(manifest, output, None)
+    MODULE.run(
+        manifest, output, None, engine_name="paddle-vl",
+        layout_model_dir=Path("/models/layout"),
+        vl_rec_model_dir=Path("/models/vl"),
+    )
     stdout = capsys.readouterr().out
     report_text = output.read_text(encoding="utf-8")
     for secret in (
@@ -172,8 +177,33 @@ def test_reading_order_requires_exact_sequence_including_no_extra_blocks():
     assert not MODULE._reading_order_matches(expected, ["text", "title"])
 
 
-def test_engine_factory_selects_existing_ocr_core_adapters_without_loading_models():
-    assert MODULE._make_engine("paddle-vl", "cpu").name == "paddleocr-vl-1.8"
+def test_engine_factory_requires_local_paddle_vl_model_dirs():
+    try:
+        MODULE._make_engine("paddle-vl", "cpu")
+    except ValueError as exc:
+        assert "--layout-model-dir" in str(exc)
+    else:
+        raise AssertionError("PaddleOCR-VL must require explicit local model directories")
+
+
+def test_engine_factory_passes_local_paths_to_paddle_vl(monkeypatch):
+    import ocr_core.engines.paddle_vl as paddle_vl
+
+    class FakeEngine:
+        name = "paddleocr-vl-1.8"
+
+        def __init__(self, device=None, layout_detection_model_dir=None, vl_rec_model_dir=None):
+            assert device == "cpu"
+            assert layout_detection_model_dir == Path("/models/layout")
+            assert vl_rec_model_dir == Path("/models/vl")
+
+    monkeypatch.setattr(paddle_vl, "PaddleOCRVL18Engine", FakeEngine)
+    assert MODULE._make_engine(
+        "paddle-vl", "cpu", Path("/models/layout"), Path("/models/vl")
+    ).name == "paddleocr-vl-1.8"
+
+
+def test_engine_factory_selects_existing_non_vl_adapters():
     assert MODULE._make_engine("paddle-legacy", "cpu").name == "paddle"
     assert MODULE._make_engine("easyocr", "cpu").name == "easyocr"
     assert MODULE._make_engine("tesseract", None).name == "tesseract"

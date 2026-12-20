@@ -2,7 +2,9 @@
 
 This repository contains a **local-only harness**, not benchmark results and not a
 claim of model accuracy. It is designed to be run by a maintainer on a machine
-where PaddleOCR-VL 1.8 has already been installed and its model cache is staged.
+where PaddleOCR-VL 1.8 has already been installed and its model assets are staged
+in explicit local directories. The runner requires both the layout model and
+VLM recognition model paths; it does not rely on an implicit model cache lookup.
 
 ## Run
 
@@ -12,6 +14,8 @@ dedicated environment (do not combine with the legacy `[paddle]` extra):
 ```bash
 pip install -e ".[paddle-vl,dev]"
 python scripts/benchmark_paddle_vl.py --engine paddle-vl \
+  --layout-model-dir /models/PP-DocLayoutV4 \
+  --vl-rec-model-dir /models/PaddleOCR-VL-1.8-0.9B \
   --manifest /private/local-corpus/manifest.jsonl \
   --output /private/local-corpus/aggregate-results.json
 ```

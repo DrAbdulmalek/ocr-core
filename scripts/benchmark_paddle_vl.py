@@ -156,11 +156,25 @@ def _resolve_case_path(manifest: Path, relative_path: str) -> Path:
     return source
 
 
-def _make_engine(engine_name: str, device: str | None):
-    """Instantiate one existing OCR-Core engine without eager model downloads."""
+def _make_engine(
+    engine_name: str,
+    device: str | None,
+    layout_model_dir: Path | None = None,
+    vl_rec_model_dir: Path | None = None,
+):
+    """Instantiate one existing OCR-Core engine without implicit model downloads."""
     if engine_name == "paddle-vl":
+        if layout_model_dir is None or vl_rec_model_dir is None:
+            raise ValueError(
+                "paddle-vl requires --layout-model-dir and --vl-rec-model-dir "
+                "pointing to pre-staged local model directories"
+            )
         from ocr_core.engines.paddle_vl import PaddleOCRVL18Engine
-        return PaddleOCRVL18Engine(device=device)
+        return PaddleOCRVL18Engine(
+            device=device,
+            layout_detection_model_dir=layout_model_dir,
+            vl_rec_model_dir=vl_rec_model_dir,
+        )
     if engine_name == "paddle-legacy":
         if device in {"xpu", "npu"}:
             raise ValueError("legacy Paddle adapter supports CPU/GPU selection only")
@@ -185,9 +199,11 @@ def run(
     device: str | None,
     max_cases: int = 33,
     engine_name: str = "paddle-vl",
+    layout_model_dir: Path | None = None,
+    vl_rec_model_dir: Path | None = None,
 ) -> dict[str, Any]:
     cases = _load_manifest(manifest, max_cases=max_cases)
-    engine = _make_engine(engine_name, device)
+    engine = _make_engine(engine_name, device, layout_model_dir, vl_rec_model_dir)
     cer_values: list[float] = []
     wer_values: list[float] = []
     latencies: list[float] = []
@@ -355,11 +371,18 @@ def main() -> int:
                         default="paddle-vl", help="OCR-Core engine to benchmark")
     parser.add_argument("--device", choices=("cpu", "gpu", "gpu:0", "gpu:1", "xpu", "npu"),
                         help="device selection where supported; omitted means engine default")
+    parser.add_argument("--layout-model-dir", type=Path,
+                        help="pre-staged local PP-DocLayout model directory (required for paddle-vl)")
+    parser.add_argument("--vl-rec-model-dir", type=Path,
+                        help="pre-staged local PaddleOCR-VL recognition model directory (required for paddle-vl)")
     parser.add_argument("--max-cases", type=int, default=33, choices=range(1, 34),
                         help="maximum cases in this run (default: 33)")
     args = parser.parse_args()
     try:
-        run(args.manifest, args.output, args.device, args.max_cases, args.engine)
+        run(
+            args.manifest, args.output, args.device, args.max_cases, args.engine,
+            args.layout_model_dir, args.vl_rec_model_dir,
+        )
     except Exception as exc:
         # Never echo exception text: it may contain local paths or document-derived content.
         print(f"benchmark failed ({type(exc).__name__}); details suppressed for privacy", file=sys.stderr)
