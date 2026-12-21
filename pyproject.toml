@@ -15,7 +15,9 @@ ocr-core = "ocr_core.commands.adapters.cli:main"
 
 [project.optional-dependencies]
 tesseract = ["pytesseract>=0.3.10", "pillow>=10.0"]
-paddle = ["paddleocr>=2.7", "pillow>=10.0", "numpy>=1.24"]
+paddle = ["paddleocr>=2.7,<3", "pillow>=10.0", "numpy>=1.24"]
+# PaddleOCR-VL 1.8: keep isolated from the legacy PaddleOCR 2.x adapter.
+paddle-vl = ["paddleocr[doc-parser]>=3.8,<3.9"]
 surya = ["surya-ocr>=0.6"]
 easyocr = ["easyocr>=1.7", "pillow>=10.0", "numpy>=1.24"]
 preprocess = ["opencv-python-headless>=4.8", "pillow>=10.0", "numpy>=1.24", "imagehash>=4.3", "rapidfuzz>=3.6"]
@@ -35,7 +37,7 @@ pdf = ["pymupdf>=1.23"]
 docx = ["python-docx>=1.1"]
 # ⚠️ all لا يتضمن jina/surya/word-detect — تراخيص أوزان أو تبعيات ثقيلة
 #    يختارها المستخدم صراحةً.
-all = ["pytesseract>=0.3.10", "pillow>=10.0", "paddleocr>=2.7", "numpy>=1.24", "easyocr>=1.7", "opencv-python-headless>=4.8", "imagehash>=4.3", "rapidfuzz>=3.6", "click>=8.1", "rich>=13.0", "arabic-reshaper>=3.0", "python-bidi>=0.4.2", "pymupdf>=1.23", "python-docx>=1.1"]
+all = ["pytesseract>=0.3.10", "pillow>=10.0", "paddleocr>=2.7,<3", "numpy>=1.24", "easyocr>=1.7", "opencv-python-headless>=4.8", "imagehash>=4.3", "rapidfuzz>=3.6", "click>=8.1", "rich>=13.0", "arabic-reshaper>=3.0", "python-bidi>=0.4.2", "pymupdf>=1.23", "python-docx>=1.1"]
 dev = ["pytest>=8.0", "ruff>=0.6"]
 ui = ["PySide6>=6.5"]
 ui-dev = ["PySide6>=6.5", "pytest-qt>=4.4"]
