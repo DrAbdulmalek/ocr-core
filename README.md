@@ -19,6 +19,7 @@
 - [ ] Medical Region Editor UI (PR in progress) — optional PySide6 extra: `pip install -e ".[ui]"`
 - [x] نظام الأوامر الموحد (Command Pattern — 34 أمرًا في 8 فئات + CLI) — docs/commands.md
 - [x] كشف كلمات الخط اليدوي: word_detector (ONNX/projection/heuristic) + line_grouper (RTL) — extra: `pip install .[word-detect]` — docs/word_detection.md
+- [x] محول HunyuanOCR المحلي (VLM عبر llama.cpp/OpenAI-compatible API) — لا ينزّل الأوزان ولا يحمّلها؛ loopback افتراضيًا — docs/hunyuan_ocr.md
 - [x] محرك jina-ocr-v1 (VLM للمستندات الكاملة) — extra: `pip install .[jina]` — ⚠️ الأوزان CC BY-NC 4.0 — docs/jina_ocr_v1.md
 - [ ] PaddleOCR-VL-1.8 (تحليل مستندات 0.9B — تقييم قبل التبني): 97.44 على OmniDocBench v1.6، 4.34 صفحة/ث على A100 — docs/paddleocr_vl_1_8.md
 
@@ -41,6 +42,7 @@
 | `ocr_core.preprocess.word_detector` | كشف كلمات الخط اليدوي: OnnxWordDetector (xournalpp-htr) / ProjectionDetector / HeuristicDetector + مصنع `create_detector` |
 | `ocr_core.preprocess.line_grouper` | تجميع الكلمات في سطور بترتيب القراءة (RTL/LTR) |
 | `ocr_core.engines.jina_vlm` | محرك jina-ocr-v1 (VLM end-to-end → Markdown/LaTeX/HTML — بلا bounding boxes). تحميل كسول؛ الأوزان CC BY-NC 4.0 |
+| `ocr_core.engines.hunyuan_vlm` | محول HunyuanOCR إلى خادم محلي متوافق مع OpenAI API؛ ثقة مجهولة = 0.0؛ لا تنزيل أوزان ولا تدريب |
 
 **سياسة الثقة:** الثقة `0.0` = مجهولة — لا تُختلق أبدًا (`engines/base.py`). المحركات تبلّغ الأخطاء عبر `OCRResult.error` ولا ترفع استثناءات.
 
