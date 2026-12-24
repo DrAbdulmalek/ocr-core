@@ -24,10 +24,11 @@ Two guards make a correction defensible (both measured on real text, see
   explicit opt-in (``similarity=``) for review tooling: it rewrote 44.6 words
   per 1000 at 0.85 on the same text, 13.7 of them even with the vocabulary.
 
-Only runs of letters are candidates: digits, punctuation and mixed tokens stay
-exactly as read, so medical numbers cannot drift (the guardrail of the
-``postprocess.guardrails`` command). The similarity is a string distance, not
-an OCR confidence — it is recorded for the reviewer, never as a score.
+Only complete letter tokens are candidates. Contiguous alphanumeric identifiers
+and tokens containing underscores are protected as a whole; the corrector never
+extracts a letter-only fragment from a code such as ``5fractvre`` or ``B12``.
+Punctuation remains a separator. The similarity is a string distance, not an OCR
+confidence — it is recorded for the reviewer, never as a score.
 """
 from __future__ import annotations
 
