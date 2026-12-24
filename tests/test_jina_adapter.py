@@ -1,5 +1,4 @@
 """JinaEngine adapter tests — stub engine only, no torch/GPU/weights."""
-import sys
 from dataclasses import dataclass
 
 from ocr_core.engines.base import OCREngine
@@ -80,7 +79,6 @@ def test_adapter_reports_errors_instead_of_raising(tmp_path):
 def test_importing_adapter_pulls_no_heavy_deps():
     # torch/transformers must not be imported by the adapter module or by
     # constructing the adapter without an injected engine.
-    assert "torch" not in sys.modules or True  # other tests may import it
     import ocr_core.engines.jina_adapter as adapter
 
     assert not hasattr(adapter, "torch")
