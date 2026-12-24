@@ -133,3 +133,42 @@ def test_jina_remote_requires_both_explicit_policy_and_authorization(monkeypatch
     assert engine._model is not None
     assert len(calls) == 2
     assert all("local_files_only" not in kwargs for _, kwargs in calls)
+
+
+def test_onnx_local_only_cache_miss_never_retries_remotely(monkeypatch, tmp_path):
+    calls = []
+    hub = types.ModuleType("huggingface_hub")
+
+    def download(**kwargs):
+        calls.append(kwargs.copy())
+        if kwargs.get("local_files_only"):
+            raise OSError("synthetic cache miss")
+        raise AssertionError("remote request must not be attempted")
+
+    hub.hf_hub_download = download
+    monkeypatch.setitem(sys.modules, "huggingface_hub", hub)
+    from ocr_core.preprocess.word_detector import OnnxWordDetector
+
+    detector = OnnxWordDetector(cache_dir=tmp_path)
+    with pytest.raises(ModelArtifactMissingError):
+        detector._resolve_model()
+    assert len(calls) == 1
+    assert calls[0]["local_files_only"] is True
+
+
+def test_onnx_auto_falls_back_when_local_artifact_is_missing(monkeypatch):
+    calls = []
+    hub = types.ModuleType("huggingface_hub")
+
+    def download(**kwargs):
+        calls.append(kwargs.copy())
+        raise OSError("synthetic cache miss")
+
+    hub.hf_hub_download = download
+    monkeypatch.setitem(sys.modules, "huggingface_hub", hub)
+    monkeypatch.setitem(sys.modules, "onnxruntime", types.ModuleType("onnxruntime"))
+    from ocr_core.preprocess.word_detector import create_detector
+
+    detector = create_detector("auto")
+    assert detector.name == "projection"
+    assert len(calls) == 1 and calls[0]["local_files_only"] is True
