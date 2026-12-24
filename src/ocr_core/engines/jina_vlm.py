@@ -16,6 +16,12 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Optional
 
+from ocr_core.model_policy import (
+    ModelAccessPolicy,
+    ModelArtifactMissingError,
+    artifact_missing_message,
+)
+
 logger = logging.getLogger(__name__)
 
 DEFAULT_MODEL_ID = "jinaai/jina-ocr-v1"
@@ -63,12 +69,15 @@ class JinaVLMEngine:
         prompt: str = DEFAULT_PROMPT,
         max_new_tokens: int = 4096,
         cache_dir: Optional[Path] = None,
+        policy: Optional[str] = None,
+        remote_authorized: Optional[bool] = None,
     ):
         self.model_id = model_id
         self.device = device
         self.prompt = prompt
         self.max_new_tokens = max_new_tokens
         self.cache_dir = cache_dir
+        self.policy = ModelAccessPolicy.resolve(policy, remote_authorized)
 
         self._model = None
         self._processor = None
@@ -96,18 +105,36 @@ class JinaVLMEngine:
 
         logger.info("تحميل %s على %s...", self.model_id, self._device)
 
-        # ⚠️ trust_remote_code=True إلزامي لهذا النموذج
-        self._processor = AutoProcessor.from_pretrained(
-            self.model_id,
-            trust_remote_code=True,
-            cache_dir=str(self.cache_dir) if self.cache_dir else None,
-        )
-        self._model = AutoModelForCausalLM.from_pretrained(
-            self.model_id,
-            dtype=torch.bfloat16,
-            trust_remote_code=True,
-            cache_dir=str(self.cache_dir) if self.cache_dir else None,
-        ).to(self._device)
+        # The model requires custom repository code. In LOCAL_ONLY mode this
+        # code and the weights must already exist in the local HF cache.
+        # trust_remote_code executes cached code; it does not make that code safe.
+        common_kwargs = {
+            "trust_remote_code": True,
+            "cache_dir": str(self.cache_dir) if self.cache_dir else None,
+        }
+        local_only = not self.policy.allows_remote()
+        if local_only:
+            common_kwargs["local_files_only"] = True
+
+        try:
+            self._processor = AutoProcessor.from_pretrained(
+                self.model_id,
+                **common_kwargs,
+            )
+            self._model = AutoModelForCausalLM.from_pretrained(
+                self.model_id,
+                dtype=torch.bfloat16,
+                **common_kwargs,
+            ).to(self._device)
+        except OSError as load_error:
+            if local_only:
+                raise ModelArtifactMissingError(
+                    artifact_missing_message(
+                        self.model_id,
+                        self.cache_dir or Path.home() / ".cache" / "huggingface" / "hub",
+                    )
+                ) from load_error
+            raise
 
         self._model.eval()
         logger.info("✅ %s جاهز", self.model_id)
@@ -165,11 +192,11 @@ class JinaVLMEngine:
         )
 
     def extract_with_confidence(self, image_path: str) -> dict:
-        """jina-ocr-v1 لا يعيد confidences — نعيد عنصرًا وهميًا للتوافق."""
+        """jina-ocr-v1 لا يعيد confidences؛ نعيد 0.0 للدلالة على أنها غير معروفة."""
         result = self.extract(image_path)
         return {
             "text": result.markdown,
-            "confidence": 0.9,        # ثقة ثابتة (لا تتوفر درجة حقيقية)
+            "confidence": 0.0,        # غير معروفة؛ لا تتوفر درجة حقيقية
             "engine": self.name,
             "note": "VLM engine — no per-word confidence available",
         }
