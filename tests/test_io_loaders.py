@@ -6,6 +6,7 @@
 import gc
 import importlib.util
 import sys
+from pathlib import Path
 
 import pytest
 from PIL import Image
@@ -152,12 +153,13 @@ def test_existing_target_is_never_overwritten(tmp_path):
     pdf = _write_pdf(tmp_path / "doc.pdf", pages=2)
     out = tmp_path / "out"
     out.mkdir()
-    sentinel = out / "doc_p0001.png"
+    sentinel = out / "doc_p0002.png"
     sentinel.write_bytes(b"KEEP-ME")
     with pytest.raises(FileExistsError, match="رفض الكتابة فوق"):
         DocumentLoader(dpi=72).load(pdf, out_dir=out)
     assert sentinel.read_bytes() == b"KEEP-ME"
-    assert sorted(p.name for p in out.iterdir()) == ["doc_p0001.png"]
+    assert sorted(p.name for p in out.iterdir()) == ["doc_p0002.png"]
+    assert not (out / "doc_p0001.png").exists()
 
 
 @needs_pymupdf
@@ -180,3 +182,50 @@ def test_temporary_output_lives_as_long_as_returned_pages(tmp_path):
     del pages
     gc.collect()
     assert not generated_dir.exists()
+
+
+def test_partial_render_failure_removes_only_files_created_by_this_call(tmp_path, monkeypatch):
+    from ocr_core.io import loaders
+
+    pdf = _write_pdf(tmp_path / "doc.pdf", pages=2)
+    out = tmp_path / "out"
+    out.mkdir()
+
+    class FakePixmap:
+        def __init__(self, index):
+            self.index = index
+
+        def save(self, destination):
+            if self.index == 1:
+                raise RuntimeError("synthetic render failure")
+            Path(destination).write_bytes(b"synthetic-png")
+
+    class FakePage:
+        def __init__(self, index):
+            self.index = index
+
+        def get_pixmap(self, dpi):
+            return FakePixmap(self.index)
+
+    class FakeDocument:
+        def __len__(self):
+            return 2
+
+        def __getitem__(self, index):
+            return FakePage(index)
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *exc):
+            return False
+
+    class FakePDF:
+        @staticmethod
+        def open(path):
+            return FakeDocument()
+
+    monkeypatch.setattr(loaders, "_import_pymupdf", lambda: FakePDF)
+    with pytest.raises(RuntimeError, match="synthetic render failure"):
+        DocumentLoader(dpi=72).load(pdf, out_dir=out)
+    assert list(out.iterdir()) == []
