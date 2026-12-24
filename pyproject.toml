@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "marathon-ocr-core"
-version = "1.0.0"
-description = "Shared OCR engine — Visual Evidence Charter + Arabic corrections + unified command system"
+version = "1.1.0"
+description = "Shared OCR engine — Visual Evidence Charter + Arabic corrections + unified command system + medical dictionary post-correction + document IO"
 requires-python = ">=3.10"
 license = {text = "MIT"}
 dependencies = ["pyyaml>=6.0"]
@@ -32,6 +32,8 @@ jina = ["torch>=2.2", "transformers>=4.45", "torchvision>=0.17", "accelerate>=0.
 # مزيج VLM الموصى به (jina + PDF→صور + تصدير DOCX لأوامر commands)
 vlm = ["marathon-ocr-core[jina]", "pymupdf>=1.23", "python-docx>=1.1"]
 pdf = ["pymupdf>=1.23"]
+# Optional acceleration for MedicalDictionary.lookup; difflib remains the stdlib fallback.
+dictionaries = ["rapidfuzz>=3.6"]
 docx = ["python-docx>=1.1"]
 # ⚠️ all لا يتضمن jina/surya/word-detect — تراخيص أوزان أو تبعيات ثقيلة
 #    يختارها المستخدم صراحةً.
