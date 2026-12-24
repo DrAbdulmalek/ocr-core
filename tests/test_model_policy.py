@@ -56,6 +56,7 @@ def test_importing_core_registry_and_jina_modules_does_not_import_heavy_dependen
         "import ocr_core.engines.registry; "
         "import ocr_core.engines.jina_adapter; "
         "import ocr_core.engines.jina_vlm; "
+        "import ocr_core.preprocess.word_detector; "
         "blocked = ('torch', 'transformers', 'huggingface_hub', 'onnxruntime'); "
         "leaked = [name for name in blocked if name in sys.modules]; "
         "assert not leaked, leaked"
@@ -172,3 +173,27 @@ def test_onnx_auto_falls_back_when_local_artifact_is_missing(monkeypatch):
     detector = create_detector("auto")
     assert detector.name == "projection"
     assert len(calls) == 1 and calls[0]["local_files_only"] is True
+
+
+
+def test_onnx_remote_resolution_requires_explicit_authorization(monkeypatch, tmp_path):
+    calls = []
+    hub = types.ModuleType("huggingface_hub")
+
+    def download(**kwargs):
+        calls.append(kwargs.copy())
+        if kwargs.get("local_files_only"):
+            raise OSError("synthetic cache miss")
+        return str(tmp_path / "model.onnx")
+
+    hub.hf_hub_download = download
+    monkeypatch.setitem(sys.modules, "huggingface_hub", hub)
+    from ocr_core.preprocess.word_detector import OnnxWordDetector
+
+    detector = OnnxWordDetector(
+        cache_dir=tmp_path,
+        policy=EXPLICIT_REMOTE,
+        remote_authorized=True,
+    )
+    assert detector._resolve_model() == tmp_path / "model.onnx"
+    assert [call.get("local_files_only", False) for call in calls] == [True, False]
