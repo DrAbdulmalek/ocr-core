@@ -5,7 +5,6 @@
 """
 import gc
 import importlib.util
-import shutil
 import sys
 
 import pytest
@@ -132,12 +131,12 @@ def test_pdf_without_out_dir_never_writes_next_to_the_document(tmp_path):
     pdf = _write_pdf(tmp_path / "scan.pdf", pages=1)
     pages = DocumentLoader(dpi=72).load(pdf)
     out = pages[0].image_path.parent
-    try:
-        assert pages[0].image_path.is_file()
-        assert out != tmp_path and out.name.startswith("ocr_core_")
-        assert [q.name for q in tmp_path.iterdir()] == ["scan.pdf"]
-    finally:
-        shutil.rmtree(out, ignore_errors=True)
+    assert pages[0].image_path.is_file()
+    assert out != tmp_path and out.name.startswith("ocr_core_")
+    assert [q.name for q in tmp_path.iterdir()] == ["scan.pdf"]
+    del pages
+    gc.collect()
+    assert not out.exists()
 
 
 @needs_pymupdf
