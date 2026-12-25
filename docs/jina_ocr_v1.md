@@ -119,3 +119,56 @@ python scripts/test_vlm_quick.py --arabic --strict
 - [Paper](https://arxiv.org/abs/2609.03181)
 - [Jina Blog](https://jina.ai/news/jina-ocr-v1-faster-document-parsing-on-low-budget-gpus/)
 - [Elastic Blog](https://www.elastic.co/search-labs/blog/ocr-model-jina-ocr-v1-document-parsing)
+
+## 🔒 تدقيق `trust_remote_code` (#107)
+
+النموذج يشحن كود Python خاصًا به (`auto_map`: ملفات modeling/processing
+مثل `modeling_deepseekocr.py` و`processing_deepseek_ocr.py`) ولا يعمل
+بدونه؛ لا توجد حزمة منفصلة. `LOCAL_ONLY` يمنع **التنزيل** فقط، ولا
+يجعل كودًا موجودًا في كاش HuggingFace آمنًا: كاش مسموم أو محدّث بصمت
+كان سيُنفَّذ بصلاحيات المستخدم.
+
+لذلك التحميل الآن مغلق افتراضيًا (fail-closed) ويتطلب ثلاثة قرارات
+صريحة مستقلة قبل تنفيذ أي كود من مستودع النموذج:
+
+1. **Opt-in صريح**: `trust_remote_code=True` أو
+   `OCR_CORE_TRUST_REMOTE_CODE=1`.
+2. **تثبيت revision**: commit كامل 40-hex
+   (`OCR_CORE_REMOTE_CODE_REVISION`) — أسماء الفروع مثل `main` مرفوضة
+   لأنها تتحرك.
+3. **تحقق SHA-256**: بصمات كل ملف تنفيذي في الـsnapshot
+   (`OCR_CORE_REMOTE_CODE_SHA256_JSON`، خريطة JSON من مسار نسبي إلى
+   بصمة) تُفحص **قبل** أي `from_pretrained`. ملف تنفيذي غير مسجل،
+   أو مفقود، أو بصمته مختلفة = رفض.
+
+التنزيل منفصل عن التنفيذ: أولًا `snapshot_download` للـrevision
+المثبّت (محلي فقط في `LOCAL_ONLY`)، ثم التحقق من البصمات، ثم التحميل
+من المسار المحلي المتحقق منه مع `local_files_only=True` دائمًا —
+مرحلة التنفيذ لا تصل إلى الشبكة حتى في `EXPLICIT_REMOTE`.
+
+### إجراء التسجيل لمرة واحدة (بعد مراجعة الكود)
+
+```bash
+# 1) تنزيل صريح للـrevision المراجَع (لا ينفّذ كود النموذج)
+huggingface-cli download jinaai/jina-ocr-v1 --revision <40-hex-commit>
+# 2) اقرأ ملفات .py في الـsnapshot بنفسك
+# 3) سجّل بصماتها
+python - <<'PY'
+import json
+from ocr_core.remote_code import compute_code_hashes
+print(json.dumps(compute_code_hashes("<snapshot-dir>"), indent=2))
+PY
+```
+
+ثم مرّر الناتج عبر `expected_code_sha256=` أو متغير البيئة أعلاه.
+يمكن إضافة بصمات الأوزان/`config.json` إلى الخريطة نفسها لتثبيتها
+أيضًا (التحقق من أوزان ~7GB عند كل تحميل مكلف — قرار المالك).
+
+### مخاطر متبقية
+
+- التحقق والاستيراد غير ذرّيين (TOCTOU إن كتبت عملية أخرى في الكاش).
+- `transformers` ينسخ الكود المخصص إلى كاش modules الخاص به.
+- البصمة تثبت أن الكود هو **الكود المراجَع**، لا أنه حميد.
+- الأوزان/config/tokenizer لا تُفحص إلا إن أضافها المالك إلى الخريطة.
+- لا توجد بصمات مثبّتة في المستودع بعد: تسجيل revision وبصمات
+  مراجَعة فعليًا قرار مالك، وحتى يحدث يبقى المحرك رافضًا للتحميل.
