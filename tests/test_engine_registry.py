@@ -3,7 +3,6 @@
 Listing must import nothing heavy; instantiation imports only the named
 engine's module. Availability probing is opt-in.
 """
-import sys
 
 import pytest
 
@@ -46,7 +45,6 @@ def test_listing_imports_no_engine_modules():
     for heavy in ("paddleocr", "easyocr", "torch", "transformers"):
         assert not hasattr(registry, heavy)
     list_engines()
-    assert "torch" not in sys.modules or True  # listing adds nothing itself
 
 
 def test_get_engine_instantiates_lazily_by_name_and_alias():

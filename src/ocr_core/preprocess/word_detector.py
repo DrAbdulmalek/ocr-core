@@ -14,6 +14,12 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Optional, Protocol
 
+from ocr_core.model_policy import (
+    ModelAccessPolicy,
+    ModelArtifactMissingError,
+    artifact_missing_message,
+)
+
 logger = logging.getLogger(__name__)
 
 
@@ -82,10 +88,13 @@ class OnnxWordDetector:
         model_id: str = "PellelNitram/xournalpp-htr-word-detector",
         min_confidence: float = 0.3,
         cache_dir: Optional[Path] = None,
+        policy: Optional[str] = None,
+        remote_authorized: Optional[bool] = None,
     ):
         self.model_id = model_id
         self.min_confidence = min_confidence
         self.cache_dir = cache_dir
+        self.policy = ModelAccessPolicy.resolve(policy, remote_authorized)
 
         self._session = None
         self._loaded = False
@@ -103,8 +112,8 @@ class OnnxWordDetector:
                 "أو: pip install xournalpp-htr"
             )
 
-        # حمّل النموذج من HuggingFace (مع تخزين مؤقت)
-        model_path = self._download_model()
+        # Resolve the model without network access unless explicitly authorized.
+        model_path = self._resolve_model()
 
         sess_options = ort.SessionOptions()
         sess_options.graph_optimization_level = (
@@ -120,22 +129,57 @@ class OnnxWordDetector:
         self._loaded = True
         logger.info("تم تحميل WordDetector من %s", self.model_id)
 
-    def _download_model(self) -> Path:
-        """ينزّل النموذج إلى cache إن لم يكن موجودًا."""
+    def _resolve_model(self) -> Path:
+        """Resolve from the local HF cache first; remote access requires opt-in."""
         try:
             from huggingface_hub import hf_hub_download
         except ImportError:
             raise ImportError("pip install huggingface_hub")
 
         cache = self.cache_dir or Path.home() / ".cache" / "ocr_core" / "models"
-        cache.mkdir(parents=True, exist_ok=True)
+        try:
+            path = hf_hub_download(
+                repo_id=self.model_id,
+                filename="model.onnx",
+                cache_dir=str(cache),
+                local_files_only=True,
+            )
+            return Path(path)
+        except OSError as local_error:
+            if not self.policy.allows_remote():
+                raise ModelArtifactMissingError(
+                    artifact_missing_message(self.model_id, cache)
+                ) from local_error
 
+        # Exactly one explicit remote resolution attempt.
         path = hf_hub_download(
             repo_id=self.model_id,
             filename="model.onnx",
             cache_dir=str(cache),
         )
         return Path(path)
+
+    def _download_model(self) -> Path:
+        """Backward-compatible alias for the policy-governed resolver."""
+        return self._resolve_model()
+
+    def has_local_artifact(self) -> bool:
+        """Check the local cache only; never perform a network request."""
+        try:
+            from huggingface_hub import hf_hub_download
+        except ImportError:
+            return False
+        cache = self.cache_dir or Path.home() / ".cache" / "ocr_core" / "models"
+        try:
+            hf_hub_download(
+                repo_id=self.model_id,
+                filename="model.onnx",
+                cache_dir=str(cache),
+                local_files_only=True,
+            )
+            return True
+        except OSError:
+            return False
 
     def detect(self, image) -> list[BBox]:
         """يكشف الكلمات ويعيد BBox بإحداثيات الصورة الأصلية."""
@@ -382,11 +426,19 @@ def create_detector(
     """
     if kind == "auto":
         try:
-            import onnxruntime  # noqa
-            return OnnxWordDetector(**kwargs)
+            import onnxruntime  # noqa: F401
         except ImportError:
             logger.info("onnxruntime غير مثبت — استخدام projection")
-            return ProjectionDetector(**kwargs)
+            return ProjectionDetector()
+
+        detector = OnnxWordDetector(**kwargs)
+        if detector.policy.allows_remote() or detector.has_local_artifact():
+            return detector
+        logger.info(
+            "أثر ONNX غير متاح محليًا وسياسة %s — استخدام projection",
+            detector.policy.mode,
+        )
+        return ProjectionDetector()
 
     if kind == "onnx":
         return OnnxWordDetector(**kwargs)
