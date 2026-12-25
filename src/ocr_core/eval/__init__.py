@@ -28,6 +28,11 @@ from ocr_core.eval.harness import (
     wer,
 )
 from ocr_core.eval.metrics import calculate_cer, calculate_wer
+from ocr_core.eval.order_metrics import (
+    bow_f1,
+    critical_span_exact,
+    insertion_hallucination,
+)
 from ocr_core.eval.normalize import (
     NORMALIZE_V1_STEPS,
     NORMALIZE_V1_VERSION,
@@ -42,13 +47,16 @@ __all__ = [
     "OPTIONAL_STEPS",
     "STRATA",
     "GoldenSample",
+    "bow_f1",
     "calculate_cer",
     "calculate_wer",
     "cer",
     "critical_span_accuracy",
+    "critical_span_exact",
     "evaluate_pages",
     "evaluate_table_cells",
     "harness",
+    "insertion_hallucination",
     "normalize_l0",
     "normalize_l1",
     "normalize_l2",
