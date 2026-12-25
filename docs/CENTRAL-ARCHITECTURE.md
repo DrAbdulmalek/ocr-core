@@ -1,8 +1,11 @@
 # Central OCR architecture — ocr-core as the single OCR core
 
-Status: phase 1 (this document + engine registry + Waraqa/Jina adapters +
-Phase 0 measurement harness). Owner-approved consolidation; this PR does
-not merge itself — owner review decides, as with the other open PRs.
+Status: phase 1 merged to main (`a2a3082`: this document + engine
+registry + Waraqa/Jina adapters + Phase 0 measurement harness); phase 2
+consumer adapters in progress as draft PRs in the consumers' own
+repositories (see "Consumer migration", checked 2026-12-25).
+Owner-approved consolidation; nothing merges itself — owner review
+decides, as with the other open PRs.
 
 ## Why centralize
 
@@ -181,18 +184,24 @@ This repository is public and MIT. Therefore:
 
 ## Consumer migration
 
-| Consumer | Today | Migration to the core |
+Phase 2 status, checked live 2026-12-25. Every consumer change below is
+a draft/unmerged PR in that consumer's own repository; no consumer has
+switched defaults yet, and no private data moved in any of them.
+Private consumers are described generically here on purpose.
+
+| Consumer | Phase 2 status (2026-12-25) | Next step |
 |---|---|---|
-| Clipboard / screenshot OCR tools | Own engine calls and ad-hoc result dicts | `get_engine(...)` + `OCRResult`; delete local engine wrappers; unknown confidence stays 0.0 in the UI |
-| intelli-file-manager | Local OCR/indexing copies | Registry engines for indexing OCR; record engine + version in provenance per document; restricted sources stay private-indexed |
-| omni-medical-suite | Duplicated paddle/easyocr/ensemble/router originals | Depend on `marathon-ocr-core`, delete duplicates, keep suite-only medical logic in the suite (integration already tracked as incomplete in README) |
-| Dictionary pipelines | Per-book OCR scripts and one-off scoring | `waraqa` via registry for book pages; score every run with `eval.harness` at L1; dictionary data and rights-restricted sources stay in their private repos |
-| Handwriting | Forked detection/grouping + private patterns | Consume `word_detector`/`line_grouper` from the core; patterns/clips remain private; synthetic fixtures only upstream |
+| Clipboard / screenshot OCR tools | Critical privacy fixes merged (main `619037e`), then ocr-core integration **PR #2 merged** (main `b9cbb45`, 2026-12-25): consumes ocr-core pinned at `a2a3082` via `get_engine(...)`; suite 100 passed, 1 skipped locally | Prove equivalence on clipboard samples before deleting local wrappers; unknown confidence stays 0.0 in the UI |
+| intelli-file-manager | Already consumes ocr-core in its OCR service with a graceful non-ocr-core fallback; **draft PR #126 open there (2026-12-25)**: unifies three conflicting pins on `a2a3082` (`requirements-ocr-core.txt`, `requirements-ocr.txt`, `setup.py`) plus registry wiring; owner review pending | Owner review/merge of #126; record engine + version in provenance per document; restricted sources stay private-indexed |
+| omni-medical-suite | **Frozen** until RC Gate + CI Matrix are green; its own Waraqa adapter PR is open and unmerged there, and the core `waraqa` engine now supersedes it contractually | No migration while frozen; after the freeze lifts, close/replace that PR with a thin shim over `get_engine("waraqa")`, then delete duplicated paddle/easyocr/ensemble/router originals |
+| Dictionary pipelines | Draft adapter PR open in the dictionary repository: guarded ocr-core import, `run_ocr()` preferring the registry (default `ensemble`) with the existing local multi-engine as unchanged fallback, opt-in pinned requirements file; local engine and its `OCREngine` name untouched, no dictionary data touched | Owner review/merge there; then route book-page OCR through the adapter (`waraqa` via registry), score with `eval.harness` at L1; rename the local `OCREngine` with a compatibility alias in a later step |
+| Handwriting (`arabic-handwriting-ocr-toolkit`) | Draft PR #15 there: `HandwritingEngine` (`handwriting-trocr`) implementing this contract around its existing TrOCR prediction, guarded import, `confidence=0.0`, explicit local `register()` only. **The core registry still has 6 engines and no handwriting/TrOCR engine** | Owner review/merge there; consumers call the adapter (draft output for review/lock). A central handwriting engine enters the core only by separate owner decision, as generic code + synthetic tests, measured on the golden core; clips/patterns/weights never move |
 
 Migration rule for every consumer: pin an ocr-core version, import the
 contract surface above, delete the local copy in the same change, and
 prove equivalence with the harness on that consumer's own (private)
-samples before switching defaults.
+samples before switching defaults. Until a consumer's adapter PR is
+merged by the owner, the local path remains the default.
 
 ## Phase plan
 
@@ -200,8 +209,9 @@ samples before switching defaults.
    Jina adapters, top-level contract exports, this architecture.
    `scripts/local_ci.sh` from the Phase 0 set is deliberately excluded
    (add/add conflict with PR #98).
-2. Phase 2: stratum-aware routing in `router.py` once golden
-   references are fully reviewed; consumer migrations one at a time.
+2. Phase 2 (in progress): consumer adapters one at a time, as draft
+   PRs in each consumer (status table above); stratum-aware routing in
+   `router.py` once golden references are fully reviewed.
 3. Later, each on measured evidence and owner review: unified
    lexicon/IO (PR #94), PaddleOCR-VL evaluation (PRs #91/#93), and
    retiring duplicated engines in consumers.
