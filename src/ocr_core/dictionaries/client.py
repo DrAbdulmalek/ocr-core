@@ -59,7 +59,8 @@ import os
 import re
 import unicodedata
 from pathlib import Path
-from typing import Iterable, Iterator, NamedTuple, Optional, Sequence
+from typing import NamedTuple
+from collections.abc import Iterable, Iterator, Sequence
 
 logger = logging.getLogger(__name__)
 
@@ -256,8 +257,8 @@ class MedicalDictionary:
     CACHE_SIZE = 4096
 
     def __init__(self, terms: Iterable[str] = (), *, min_word_len: int = 4,
-                 abbreviations: Optional[Iterable[str]] = None,
-                 confusions: Optional[Sequence[str]] = None,
+                 abbreviations: Iterable[str] | None = None,
+                 confusions: Sequence[str] | None = None,
                  strip_article: bool = False) -> None:
         if isinstance(min_word_len, bool) or not isinstance(min_word_len, int) or min_word_len < 1:
             raise ValueError("min_word_len يجب أن يكون عدداً صحيحاً موجباً")
@@ -274,17 +275,17 @@ class MedicalDictionary:
         self._index: dict[str, list[str]] = {}
         self._phrases: set[str] = set()  # مصطلحات متعددة الكلمات: معروفة ولا تُقترح
         self._keys: list[str] = []
-        self._cache: dict[tuple[str, float], Optional[tuple[str, float]]] = {}
+        self._cache: dict[tuple[str, float], tuple[str, float] | None] = {}
         self._dirty = False
-        self.source: Optional[Path] = None
+        self.source: Path | None = None
         self.load_report: list[dict] = []
         self.update(terms)
 
     # -- construction ------------------------------------------------------
     @classmethod
-    def from_path(cls, path=None, *, columns: Optional[Sequence[str]] = None,
-                  min_word_len: int = 4, abbreviations: Optional[Iterable[str]] = None,
-                  min_count: int = 1, strip_article: bool = False) -> "MedicalDictionary":
+    def from_path(cls, path=None, *, columns: Sequence[str] | None = None,
+                  min_word_len: int = 4, abbreviations: Iterable[str] | None = None,
+                  min_count: int = 1, strip_article: bool = False) -> MedicalDictionary:
         """Load every term list under ``path`` (a file or a directory).
 
         ``path`` defaults to ``OMNI_DICT_PATH``. ``min_count`` applies to list
@@ -375,7 +376,7 @@ class MedicalDictionary:
         return isinstance(word, str) and self.known(word)
 
     # -- matching ----------------------------------------------------------
-    def visual_match(self, word: str) -> Optional[Match]:
+    def visual_match(self, word: str) -> Match | None:
         """The term ``word`` turns into when exactly one confusable letter is changed.
 
         The letter is looked for on the stem, so an error may sit in a word
@@ -410,7 +411,7 @@ class MedicalDictionary:
         surface, similarity, evidence = next(iter(found.values()))
         return Match(surface, similarity, evidence)
 
-    def lookup(self, word: str, cutoff: float = DEFAULT_CUTOFF) -> Optional[Match]:
+    def lookup(self, word: str, cutoff: float = DEFAULT_CUTOFF) -> Match | None:
         """Nearest single-word term for ``word`` with similarity >= ``cutoff``.
 
         A similarity score is not evidence of an OCR error (see the module
@@ -440,7 +441,7 @@ class MedicalDictionary:
         return hit.term if hit else word
 
     # -- internals ---------------------------------------------------------
-    def _closest(self, key: str, cutoff: float) -> Optional[tuple[str, float]]:
+    def _closest(self, key: str, cutoff: float) -> tuple[str, float] | None:
         hits = _candidates(key, self._keys, cutoff)
         if not hits or any(_is_clitic_variant(key, hit[0]) for hit in hits):
             return None
@@ -537,8 +538,8 @@ def _candidates(key: str, choices: list[str], cutoff: float) -> list[tuple[str, 
         return _difflib_candidates(key, choices, cutoff)
 
 
-def _term_columns(first_row: list[str], columns: Optional[Sequence[str]],
-                  path: Path) -> tuple[Optional[list[int]], Optional[str]]:
+def _term_columns(first_row: list[str], columns: Sequence[str] | None,
+                  path: Path) -> tuple[list[int] | None, str | None]:
     """``(term column indexes, skip reason)``; indexes ``None`` = headerless file."""
     names = [cell.strip().lower() for cell in first_row]
     if columns:
@@ -572,7 +573,7 @@ def _looks_like_header(names: list[str]) -> bool:
         len(cells) >= 2 and all(_IDENTIFIER_RE.fullmatch(name) for name in cells))
 
 
-def _load_file(path: Path, columns: Optional[Sequence[str]],
+def _load_file(path: Path, columns: Sequence[str] | None,
                min_count: int) -> tuple[list[str], str]:
     """Terms of one file and a status: ``ok`` or the reason it was skipped."""
     suffix = path.suffix.lower()
@@ -609,7 +610,7 @@ def _read_list(text: str, min_count: int) -> list[str]:
     return terms
 
 
-def _read_table(text: str, suffix: str, columns: Optional[Sequence[str]],
+def _read_table(text: str, suffix: str, columns: Sequence[str] | None,
                 path: Path) -> tuple[list[str], str]:
     """Read a CSV/TSV file: (terms, status) with status ``ok`` or a skip reason."""
     reader = csv.reader(io.StringIO(text, newline=None), delimiter="\t" if suffix == ".tsv" else ",")

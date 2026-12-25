@@ -239,3 +239,87 @@ def test_partial_render_failure_removes_only_files_created_by_this_call(tmp_path
     with pytest.raises(RuntimeError, match="synthetic render failure"):
         DocumentLoader(dpi=72).load(pdf, out_dir=out)
     assert list(out.iterdir()) == []
+
+
+# -- خيار overwrite صريح (متابعة مراجعة #103) ------------------------------------------
+
+def test_overwrite_default_refuses_existing_targets(tmp_path):
+    pdf = _write_pdf(tmp_path / "doc.pdf", pages=1)
+    out = tmp_path / "out"
+    out.mkdir()
+    (out / "doc_p0001.png").write_bytes(b"previous-run")
+    with pytest.raises(FileExistsError, match="رفض الكتابة فوق"):
+        DocumentLoader(dpi=72).load(pdf, out_dir=out)
+    assert (out / "doc_p0001.png").read_bytes() == b"previous-run"
+
+
+def test_overwrite_true_replaces_only_its_own_page_names(tmp_path):
+    pdf = _write_pdf(tmp_path / "doc.pdf", pages=1)
+    out = tmp_path / "out"
+    out.mkdir()
+    (out / "doc_p0001.png").write_bytes(b"previous-run")
+    (out / "unrelated.txt").write_bytes(b"keep-me")
+    source_before = pdf.read_bytes()
+    pages = DocumentLoader(dpi=72).load(pdf, out_dir=out, overwrite=True)
+    assert len(pages) == 1
+    assert (out / "doc_p0001.png").read_bytes() != b"previous-run"  # استُبدلت
+    assert (out / "unrelated.txt").read_bytes() == b"keep-me"  # غير المولّد لا يُمس
+    assert pdf.read_bytes() == source_before  # المصدر غير ملموس
+
+
+def test_overwrite_true_rolls_back_to_previous_content_on_failure(tmp_path, monkeypatch):
+    from ocr_core.io import loaders
+
+    pdf = _write_pdf(tmp_path / "doc.pdf", pages=2)
+    out = tmp_path / "out"
+    out.mkdir()
+    (out / "doc_p0001.png").write_bytes(b"old-page-1")
+    (out / "doc_p0002.png").write_bytes(b"old-page-2")
+
+    class FakePixmap:
+        def __init__(self, index):
+            self.index = index
+
+        def save(self, destination):
+            if self.index == 1:
+                raise RuntimeError("synthetic render failure")
+            Path(destination).write_bytes(b"new-page")
+
+    class FakePage:
+        def __init__(self, index):
+            self.index = index
+
+        def get_pixmap(self, dpi):
+            return FakePixmap(self.index)
+
+    class FakeDocument:
+        def __len__(self):
+            return 2
+
+        def __getitem__(self, index):
+            return FakePage(index)
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *exc):
+            return False
+
+    class FakePDF:
+        @staticmethod
+        def open(path):
+            return FakeDocument()
+
+    monkeypatch.setattr(loaders, "_import_pymupdf", lambda: FakePDF)
+    with pytest.raises(RuntimeError, match="synthetic render failure"):
+        DocumentLoader(dpi=72).load(pdf, out_dir=out, overwrite=True)
+    # الكل-أو-لاشيء: استُعيد المحتوى السابق للصفحتين معاً ولم يبقَ ملف جزئي
+    assert (out / "doc_p0001.png").read_bytes() == b"old-page-1"
+    assert (out / "doc_p0002.png").read_bytes() == b"old-page-2"
+    assert sorted(p.name for p in out.iterdir()) == ["doc_p0001.png", "doc_p0002.png"]
+
+
+def test_overwrite_must_be_a_bool(tmp_path):
+    pdf = _write_pdf(tmp_path / "doc.pdf", pages=1)
+    with pytest.raises(ValueError, match="overwrite"):
+        DocumentLoader(dpi=72).load(pdf, out_dir=None, overwrite=1)

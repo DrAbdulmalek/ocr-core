@@ -55,3 +55,14 @@ ocr_core = ["rules/data/*.yaml", "postprocess/data/*.jsonl", "postprocess/data/*
 pythonpath = ["src"]
 testpaths = ["tests"]
 addopts = "-q"
+
+[tool.ruff]
+# متابعة مراجعة #103: القواعد الافتراضية (E4/E7/E9/F) + UP للأسلوب الآلي.
+# ملفات المرحلة 2 (dictionaries، dict_correction، io/loaders واختباراتها)
+# نظيفة تماماً تحت هذا الإعداد؛ بقية المستودع دين سابق يُنظّف في PR آلي
+# منفصل بقرار المالك (خطوة CI لا تُضاف الآن: Actions معطلة على الحساب).
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "UP"]

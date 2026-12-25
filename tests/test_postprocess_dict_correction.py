@@ -141,6 +141,20 @@ def test_punctuation_around_a_corrected_word_is_kept(corrector):
         "fracture-related, (fracture) 'fracture'")
 
 
+def test_hyphen_joined_mixed_token_is_protected_whole(corrector):
+    # متابعة مراجعة #103: الشريحة الموصولة بالشرطة وتحوي رقماً تُحفظ كلها —
+    # لا تقسيم ولا تصحيح الجزء الحرفي (الشرطة المجاورة لرقم = رمز مختلط).
+    for text in ("fractvre-5", "5-fractvre", "B12-fractvre", "جرعة 10mg-5 فقط"):
+        assert corrector.correct_text(text) == (text, [])
+
+
+def test_hyphenated_prose_without_digits_still_corrects_part_by_part(corrector):
+    # بلا أرقام تبقى الشرطة فاصلاً عادياً بين كلمتين
+    corrected, corrections = corrector.correct_text("الملاحظة fractvre-femur مسجلة")
+    assert corrected == "الملاحظة fracture-femur مسجلة"
+    assert [c["from"] for c in corrections] == ["fractvre"]  # femur مصطلح معروف لا يُمس
+
+
 def test_known_terms_and_clitics_are_left_as_read(corrector):
     text = "الكسور والتهاب كسوره ألتهاب كسورٌ fracture Pneumonia"
     assert corrector.correct_text(text) == (text, [])

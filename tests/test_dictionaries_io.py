@@ -34,6 +34,7 @@ def test_corrector_needs_a_vocabulary():
 
 
 def test_loader_image(tmp_path):
-    p = tmp_path / "x.png"; p.write_bytes(b"")
+    p = tmp_path / "x.png"
+    p.write_bytes(b"")
     pages = DocumentLoader().load(p)
     assert len(pages) == 1 and pages[0].image_path == p

@@ -27,22 +27,28 @@ Two guards make a correction defensible (both measured on real text, see
 Only complete letter tokens are candidates. Contiguous alphanumeric identifiers
 and tokens containing underscores are protected as a whole; the corrector never
 extracts a letter-only fragment from a code such as ``5fractvre`` or ``B12``.
-Punctuation remains a separator. The similarity is a string distance, not an OCR
-confidence — it is recorded for the reviewer, never as a score.
+A hyphen-joined run is protected whole too when any part contains a digit or
+underscore (``fractvre-5``, ``B12-fractvre``); digit-free hyphenations such as
+``fractvre-related`` still correct part by part. Punctuation remains a
+separator. The similarity is a string distance, not an OCR confidence — it is
+recorded for the reviewer, never as a score.
 """
 from __future__ import annotations
 
 import re
 from dataclasses import replace
-from typing import Optional
 
 from ocr_core.dictionaries import Match, MedicalDictionary
 from ocr_core.engines.base import OCRResult
 
 # Tokenize contiguous alphanumeric identifiers as a whole. A token containing
 # any digit or underscore is protected rather than split into correctable parts.
+# The hyphen stays a separator inside WORD_RE (prose hyphenations correct part
+# by part), but HYSPAN_RE marks hyphen-joined runs with a digit or underscore
+# anywhere as one protected mixed identifier — see correct_text.
 _MARK = r"[\u0300-\u036F\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED]"
 WORD_RE = re.compile(r"\w(?:\w|" + _MARK + r")*")
+HYSPAN_RE = re.compile(r"\w(?:\w|" + _MARK + r")*(?:-(?:\w(?:\w|" + _MARK + r")*))+")
 
 
 class DictionaryCorrector:
@@ -57,8 +63,8 @@ class DictionaryCorrector:
     """
 
     def __init__(self, dictionary: MedicalDictionary,
-                 vocabulary: Optional[MedicalDictionary] = None, *,
-                 similarity: Optional[float] = None) -> None:
+                 vocabulary: MedicalDictionary | None = None, *,
+                 similarity: float | None = None) -> None:
         if not isinstance(dictionary, MedicalDictionary) or len(dictionary) == 0:
             raise ValueError("dictionary يجب أن يكون MedicalDictionary غير فارغ")
         self.dictionary = dictionary
@@ -78,7 +84,7 @@ class DictionaryCorrector:
         """``visual`` (one confusable letter) or ``similarity`` (opt-in)."""
         return "similarity" if self.similarity is not None else "visual"
 
-    def match(self, word: str) -> Optional[Match]:
+    def match(self, word: str) -> Match | None:
         """The replacement for one word, or ``None`` when it must stay as read."""
         if self.vocabulary is not None and self.vocabulary.known(word):
             return None  # كلمة سليمة في اللغة — لا تُمسّ
@@ -92,8 +98,13 @@ class DictionaryCorrector:
         out: list[str] = []
         corrections: list[dict] = []
         last = 0
+        # رموز مختلطة موصولة بالشرطة: محمية كاملة (لا تقسيم ولا تصحيح أي جزء منها)
+        protected = [m.span() for m in HYSPAN_RE.finditer(text)
+                     if any(ch.isdigit() for ch in m.group()) or "_" in m.group()]
         for match in WORD_RE.finditer(text):
             start, end = match.span()
+            if any(ps < end and start < pe for ps, pe in protected):
+                continue  # جزء من شريحة موصولة بالشرطة تحتوي رقماً: تُحفظ كلها
             word = match.group()
             if any(ch.isdigit() for ch in word) or "_" in word:
                 continue  # mixed alphanumeric/identifier token: preserve it whole
