@@ -69,10 +69,10 @@
    "source_page": 300,
    "source_policy": "private_only",
    "dpi": 300,
-   "review_status": "provisional_hitti_ocr",
-   "ref_words": 653,
+   "review_status": "human_locked_2026-12-25",
+   "ref_words": 671,
    "image_sha256": "9bc4481293bf102b8f8f58be1d960892e535b6340ece17dff2ab174e302da6ed",
-   "reference_sha256": "0421d21333de956a4016435dc799142d45dc021e65cdc785c54fbe8c55f9a5ec"
+   "reference_sha256": "6dc95c04d3fe95a73de0fcc0a7e31c99fa82879b01871d4f2e5b9ed08474fe13"
   },
   {
    "sample_id": "gold_english_0100",
@@ -105,10 +105,10 @@
    "source_page": 1848,
    "source_policy": "private_only",
    "dpi": 300,
-   "review_status": "provisional_v27_rescue",
-   "ref_words": 493,
+   "review_status": "human_locked_2026-12-25",
+   "ref_words": 458,
    "image_sha256": "a7db3a3cd607374eed82ffff67bb975870834660d660cf27e6bd46af1502b525",
-   "reference_sha256": "4325dda20ae64983108ac6aa756971a5462cbadfcec09b4b3b18a841a0a5ba4d"
+   "reference_sha256": "7c1b0f2738630c0118e0cf18505d160367c1fdb12397fd63be1ed17e759fec4f"
   },
   {
    "sample_id": "gold_form_1861",
@@ -129,10 +129,10 @@
    "source_page": 250,
    "source_policy": "private_only",
    "dpi": 300,
-   "review_status": "provisional_hitti_ocr",
-   "ref_words": 183,
+   "review_status": "human_locked_2026-12-25",
+   "ref_words": 264,
    "image_sha256": "5f01a32e2c758b7cd857fdcd1a257fc7cb71e413c8aedbca9089b0515533683d",
-   "reference_sha256": "8fcbf03a97c12f69ecdbd21d667debb58fab53fc7c373c761471d8a7a221199e"
+   "reference_sha256": "0715a192b271a84fe8493203b3ef0072fe877f6537dabf946917863499d3d1af"
   },
   {
    "sample_id": "gold_prose_0855",
@@ -225,10 +225,10 @@
    "source_page": 100,
    "source_policy": "private_only",
    "dpi": 300,
-   "review_status": "provisional_hitti_ocr",
-   "ref_words": 656,
+   "review_status": "human_locked_2026-12-25",
+   "ref_words": 660,
    "image_sha256": "0ba8460b7b76ec57a1d11fd57876c7fe72b52d6d66eb543bd0bf42f38f2a957a",
-   "reference_sha256": "0120fcd4fed8454eb53bd18dd90193409d0d07773ca3631010c297eb7223c475"
+   "reference_sha256": "e87bd967817a61d2bd851a4d3e94f028fa59a694c99fa54c40e7cb42aa543168"
   },
   {
    "sample_id": "gold_twocol_0200",
