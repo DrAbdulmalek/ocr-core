@@ -154,7 +154,13 @@ class TestLazyLoading:
         monkeypatch.setitem(sys.modules, "torch", None)
         monkeypatch.setitem(sys.modules, "transformers", None)
 
-        engine = jina_vlm.JinaVLMEngine()
+        # Opt in + pin + hashes so the remote-code gate (#107) passes
+        # and the missing-dependency error is what surfaces.
+        engine = jina_vlm.JinaVLMEngine(
+            trust_remote_code=True,
+            remote_code_revision="a" * 40,
+            expected_code_sha256={"modeling_x.py": "b" * 64},
+        )
         with pytest.raises((ImportError, TypeError)):
             engine._ensure_loaded()
 

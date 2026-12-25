@@ -11,7 +11,6 @@
 from __future__ import annotations
 
 import logging
-import os
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Optional
@@ -21,6 +20,7 @@ from ocr_core.model_policy import (
     ModelArtifactMissingError,
     artifact_missing_message,
 )
+from ocr_core.remote_code import RemoteCodePolicy, verify_snapshot
 
 logger = logging.getLogger(__name__)
 
@@ -71,6 +71,9 @@ class JinaVLMEngine:
         cache_dir: Optional[Path] = None,
         policy: Optional[str] = None,
         remote_authorized: Optional[bool] = None,
+        trust_remote_code: Optional[bool] = None,
+        remote_code_revision: Optional[str] = None,
+        expected_code_sha256: Optional[dict] = None,
     ):
         self.model_id = model_id
         self.device = device
@@ -78,6 +81,12 @@ class JinaVLMEngine:
         self.max_new_tokens = max_new_tokens
         self.cache_dir = cache_dir
         self.policy = ModelAccessPolicy.resolve(policy, remote_authorized)
+        # Remote-code gate (#107): stored raw, resolved at load time so
+        # environment opt-ins are read when execution is actually asked
+        # for. Defaults refuse: no opt-in, no pin, no hashes -> no load.
+        self._trust_remote_code = trust_remote_code
+        self._remote_code_revision = remote_code_revision
+        self._expected_code_sha256 = expected_code_sha256
 
         self._model = None
         self._processor = None
@@ -88,8 +97,19 @@ class JinaVLMEngine:
         if self._model is not None:
             return
 
+        # Gate 0 (#107): explicit opt-in + pinned revision + recorded
+        # hashes, checked before importing transformers or touching the
+        # cache, so a refusal downloads and executes nothing.
+        remote_code = RemoteCodePolicy.resolve(
+            self._trust_remote_code,
+            self._remote_code_revision,
+            self._expected_code_sha256,
+        )
+        remote_code.require_authorized(self.model_id)
+
         try:
             import torch
+            from huggingface_hub import snapshot_download
             from transformers import AutoModelForCausalLM, AutoProcessor
         except ImportError:
             raise ImportError(
@@ -105,27 +125,19 @@ class JinaVLMEngine:
 
         logger.info("تحميل %s على %s...", self.model_id, self._device)
 
-        # The model requires custom repository code. In LOCAL_ONLY mode this
-        # code and the weights must already exist in the local HF cache.
-        # trust_remote_code executes cached code; it does not make that code safe.
-        common_kwargs = {
-            "trust_remote_code": True,
-            "cache_dir": str(self.cache_dir) if self.cache_dir else None,
-        }
         local_only = not self.policy.allows_remote()
-        if local_only:
-            common_kwargs["local_files_only"] = True
 
+        # Phase 1 -- resolve/download ONLY (executes no model code).
+        # LOCAL_ONLY keeps this offline: the pinned snapshot must already
+        # be in the cache. EXPLICIT_REMOTE downloads exactly the pinned
+        # revision, never a moving branch.
         try:
-            self._processor = AutoProcessor.from_pretrained(
-                self.model_id,
-                **common_kwargs,
+            snapshot_dir = snapshot_download(
+                repo_id=self.model_id,
+                revision=remote_code.revision,
+                cache_dir=str(self.cache_dir) if self.cache_dir else None,
+                local_files_only=local_only,
             )
-            self._model = AutoModelForCausalLM.from_pretrained(
-                self.model_id,
-                dtype=torch.bfloat16,
-                **common_kwargs,
-            ).to(self._device)
         except OSError as load_error:
             if local_only:
                 raise ModelArtifactMissingError(
@@ -135,6 +147,28 @@ class JinaVLMEngine:
                     )
                 ) from load_error
             raise
+
+        # Phase 2 -- verify every executable file in the snapshot
+        # against the recorded hashes. A poisoned/updated cache fails
+        # here, before any of its code is imported.
+        verify_snapshot(snapshot_dir, remote_code.expected_sha256)
+
+        # Phase 3 -- execute, from the verified local snapshot only.
+        # local_files_only=True unconditionally: the execution phase
+        # never reaches the network, even in EXPLICIT_REMOTE mode.
+        common_kwargs = {
+            "trust_remote_code": True,
+            "local_files_only": True,
+        }
+        self._processor = AutoProcessor.from_pretrained(
+            snapshot_dir,
+            **common_kwargs,
+        )
+        self._model = AutoModelForCausalLM.from_pretrained(
+            snapshot_dir,
+            dtype=torch.bfloat16,
+            **common_kwargs,
+        ).to(self._device)
 
         self._model.eval()
         logger.info("✅ %s جاهز", self.model_id)

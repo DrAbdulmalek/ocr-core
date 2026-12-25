@@ -28,7 +28,7 @@ word-detect = ["marathon-ocr-core[preprocess]", "onnxruntime>=1.17", "huggingfac
 # jina-ocr-v1 — محرك VLM للمستندات الكاملة (المرحلة 4)
 # ⚠️ ترخيص الأوزان: CC BY-NC 4.0 (غير تجاري) — الكود هنا MIT،
 #    الأوزان تُحمّل وقت التشغيل من HuggingFace.
-jina = ["torch>=2.2", "transformers>=4.45", "torchvision>=0.17", "accelerate>=0.29", "safetensors>=0.4", "pillow>=10.0"]
+jina = ["torch>=2.2", "transformers>=4.45", "huggingface_hub>=0.20", "torchvision>=0.17", "accelerate>=0.29", "safetensors>=0.4", "pillow>=10.0"]
 # مزيج VLM الموصى به (jina + PDF→صور + تصدير DOCX لأوامر commands)
 vlm = ["marathon-ocr-core[jina]", "pymupdf>=1.23", "python-docx>=1.1"]
 pdf = ["pymupdf>=1.23"]
