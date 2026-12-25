@@ -77,6 +77,40 @@ from ocr_core.postprocess.field_extractor import ArabicMedicalFieldExtractor
 fields = ArabicMedicalFieldExtractor().extract_fields(fixed_text)
 ```
 
+## النواة الموحّدة: القواميس وتحميل المستندات
+
+تضيف هذه المرحلة واجهات مشتركة للقواميس الطبية وPDF دون تضمين أي بيانات معجمية في الحزمة:
+
+| المسار | الوظيفة |
+|---|---|
+| `ocr_core.dictionaries` | `MedicalDictionary`: تحميل قوائم TXT/CSV/TSV مع تقارير للمصادر المتخطاة، ومطابقة بصرية محافظة عبر `visual_match` وبحث تقريبي للمراجعة عبر `lookup`. |
+| `ocr_core.postprocess.dict_correction` | `DictionaryCorrector`: اقتراحات مع سجل تدقيق؛ يبقى `OCRResult.text` الخام دون تغيير. |
+| `ocr_core.io` | `DocumentLoader`: تمرير الصور كما هي وتحويل PDF إلى PNG بترتيب الصفحات. |
+
+### مثال الاستخدام
+
+```python
+from ocr_core.io import DocumentLoader
+from ocr_core.dictionaries import MedicalDictionary
+from ocr_core.postprocess import DictionaryCorrector
+
+pages = DocumentLoader(dpi=300).load("scan.pdf", max_pages=20)
+# إذا لم تمرر out_dir، تبقى المخرجات المؤقتة متاحة ما دامت LoadedPage محتفظاً بها.
+
+terms = MedicalDictionary.from_path("/path/to/medical-glossary.csv")
+vocabulary = MedicalDictionary.from_path("/path/to/general-frequency-list.txt")
+reviewer = DictionaryCorrector(terms, vocabulary)
+reviewed = reviewer.apply(result)  # OCRResult الأصلي لا يُعدّل
+suggested_text = reviewed.meta["corrected_text"]
+audit = reviewed.meta["dict_corrections"]
+```
+
+- لا تُشحن القواميس مع الحزمة؛ حمّلها من مستودعها مع الحفاظ على المصدر والترخيص. يمكن تحديد المسار عبر `OMNI_DICT_PATH`.
+- مفردات عامة مطلوبة في الوضع البصري الافتراضي لحماية الكلمات السليمة. وضع التشابه `similarity=` اختياري للمراجعة فقط.
+- لا يُستبدل أي ملف صفحة موجود: يتوقف التحويل عند تصادم الاسم، ويُنشر الناتج عبر إنشاء رابط حصري لا يستبدل ملفاً ظهر أثناء التنفيذ.
+- المجلد المؤقت الذي ينشئه `DocumentLoader` يُنظّف عند تحرير آخر كائن `LoadedPage`. أما `out_dir` الذي يمرره المستدعي فلا يُحذف تلقائياً.
+- ثبّت الإضافات الاختيارية عند الحاجة: `pip install -e ".[dictionaries,pdf]"`.
+
 ## المصدر والترخيص
 معظم الوحدات منقولة من [omni-medical-suite](https://github.com/DrAbdulmalek/omni-medical-suite) (MIT) مع انحرافات موثقة داخل docstrings كل وحدة — التفاصيل في PR #6.
 
