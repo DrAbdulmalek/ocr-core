@@ -2,8 +2,12 @@
 
 Status: phase 1 merged to main (`a2a3082`: this document + engine
 registry + Waraqa/Jina adapters + Phase 0 measurement harness); phase 2
-consumer adapters in progress as draft PRs in the consumers' own
-repositories (see "Consumer migration", checked 2026-12-25).
+consumer adapters merged 2026-12-25 (clipboard #2, intelli-file-manager
+#126, dictionaries #24, handwriting #15); core follow-ups #100
+(LOCAL_ONLY), #101 (this table) and #103 (dictionaries + safe document
+IO, superseding #94) merged, main `1911c88`. Integration is done;
+functional equivalence per consumer is not yet proven — see
+`docs/consumer-equivalence-gate.md` (checked 2026-12-25).
 Owner-approved consolidation; nothing merges itself — owner review
 decides, as with the other open PRs.
 
@@ -192,10 +196,10 @@ Private consumers are described generically here on purpose.
 | Consumer | Phase 2 status (2026-12-25) | Next step |
 |---|---|---|
 | Clipboard / screenshot OCR tools | Critical privacy fixes merged (main `619037e`), then ocr-core integration **PR #2 merged** (main `b9cbb45`, 2026-12-25): consumes ocr-core pinned at `a2a3082` via `get_engine(...)`; suite 100 passed, 1 skipped locally | Prove equivalence on clipboard samples before deleting local wrappers; unknown confidence stays 0.0 in the UI |
-| intelli-file-manager | Already consumes ocr-core in its OCR service with a graceful non-ocr-core fallback; **draft PR #126 open there (2026-12-25)**: unifies three conflicting pins on `a2a3082` (`requirements-ocr-core.txt`, `requirements-ocr.txt`, `setup.py`) plus registry wiring; owner review pending | Owner review/merge of #126; record engine + version in provenance per document; restricted sources stay private-indexed |
+| intelli-file-manager | Already consumes ocr-core in its OCR service with a graceful non-ocr-core fallback; **PR #126 merged (2026-12-25)**: unifies three conflicting pins on `a2a3082` (`requirements-ocr-core.txt`, `requirements-ocr.txt`, `setup.py`) plus registry wiring | Prove equivalence on intelli samples (gate doc); record engine + version in provenance per document; restricted sources stay private-indexed |
 | omni-medical-suite | **Frozen** until RC Gate + CI Matrix are green; its own Waraqa adapter PR is open and unmerged there, and the core `waraqa` engine now supersedes it contractually | No migration while frozen; after the freeze lifts, close/replace that PR with a thin shim over `get_engine("waraqa")`, then delete duplicated paddle/easyocr/ensemble/router originals |
-| Dictionary pipelines | Draft adapter PR open in the dictionary repository: guarded ocr-core import, `run_ocr()` preferring the registry (default `ensemble`) with the existing local multi-engine as unchanged fallback, opt-in pinned requirements file; local engine and its `OCREngine` name untouched, no dictionary data touched | Owner review/merge there; then route book-page OCR through the adapter (`waraqa` via registry), score with `eval.harness` at L1; rename the local `OCREngine` with a compatibility alias in a later step |
-| Handwriting (`arabic-handwriting-ocr-toolkit`) | Draft PR #15 there: `HandwritingEngine` (`handwriting-trocr`) implementing this contract around its existing TrOCR prediction, guarded import, `confidence=0.0`, explicit local `register()` only. **The core registry still has 6 engines and no handwriting/TrOCR engine** | Owner review/merge there; consumers call the adapter (draft output for review/lock). A central handwriting engine enters the core only by separate owner decision, as generic code + synthetic tests, measured on the golden core; clips/patterns/weights never move |
+| Dictionary pipelines | Adapter PR #24 merged in the dictionary repository (2026-12-25): guarded ocr-core import, `run_ocr()` preferring the registry (default `ensemble`) with the existing local multi-engine as unchanged fallback, opt-in pinned requirements file; local engine and its `OCREngine` name untouched, no dictionary data touched | Prove equivalence on dictionary page samples (gate doc); then route book-page OCR through the adapter (`waraqa` via registry), score with `eval.harness` at L1; rename the local `OCREngine` with a compatibility alias in a later step |
+| Handwriting (`arabic-handwriting-ocr-toolkit`) | PR #15 merged there (2026-12-25): `HandwritingEngine` (`handwriting-trocr`) implementing this contract around its existing TrOCR prediction, guarded import, `confidence=0.0`, explicit local `register()` only. **The core registry still has 6 engines and no handwriting/TrOCR engine** | Prove equivalence on handwriting clips (gate doc); consumers call the adapter (draft output for review/lock). A central handwriting engine enters the core only by separate owner decision, as generic code + synthetic tests, measured on the golden core; clips/patterns/weights never move |
 
 Migration rule for every consumer: pin an ocr-core version, import the
 contract surface above, delete the local copy in the same change, and
