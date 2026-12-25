@@ -79,6 +79,16 @@ def test_default_dpi_is_300():
     assert DocumentLoader().dpi == 300
 
 
+@pytest.mark.parametrize("bad", [601, 100000])
+def test_dpi_above_cap_rejected(bad):
+    with pytest.raises(ValueError, match="الحد الأعلى"):
+        DocumentLoader(dpi=bad)
+
+
+def test_dpi_at_cap_accepted():
+    assert DocumentLoader(dpi=600).dpi == 600
+
+
 @pytest.mark.parametrize("bad", [0, -1, True, 1.5, "2"])
 def test_invalid_max_pages_raises_before_reading_any_file(tmp_path, bad):
     with pytest.raises(ValueError, match="max_pages"):

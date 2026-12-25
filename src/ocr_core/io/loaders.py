@@ -15,6 +15,7 @@ from typing import Optional
 
 PDF_SUFFIX = ".pdf"
 IMAGE_SUFFIXES = frozenset({".png", ".jpg", ".jpeg", ".tif", ".tiff", ".bmp", ".gif", ".webp"})
+MAX_DPI = 600  # سقف دفاعي للذاكرة/القرص مع PDF كبيرة (متابعة مراجعة PR #103)
 
 class OptionalDependencyError(RuntimeError):
     """Raised when a document needs an optional extra that is not installed."""
@@ -38,6 +39,10 @@ class DocumentLoader:
     def __init__(self, dpi: int = 300) -> None:
         if isinstance(dpi, bool) or not isinstance(dpi, int) or dpi <= 0:
             raise ValueError("dpi يجب أن يكون عدداً صحيحاً موجباً")
+        if dpi > MAX_DPI:
+            raise ValueError(
+                f"dpi={dpi} يتجاوز الحد الأعلى {MAX_DPI} — خطر ذاكرة/قرص مع PDF كبيرة؛ "
+                "رفع السقف قرار واعٍ في الكود لا قيمة مرور من المستدعي")
         self.dpi = dpi
 
     def load(self, path, out_dir=None, max_pages: Optional[int] = None) -> list[LoadedPage]:

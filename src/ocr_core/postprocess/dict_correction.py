@@ -36,7 +36,7 @@ import re
 from dataclasses import replace
 from typing import Optional
 
-from ocr_core.dictionaries import DEFAULT_CUTOFF, Match, MedicalDictionary
+from ocr_core.dictionaries import Match, MedicalDictionary
 from ocr_core.engines.base import OCRResult
 
 # Tokenize contiguous alphanumeric identifiers as a whole. A token containing

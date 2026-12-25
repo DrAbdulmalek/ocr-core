@@ -7,7 +7,7 @@
 > marathon-ocr-core[tesseract] @ git+https://github.com/DrAbdulmalek/ocr-core.git@v0.5.0
 > ```
 
-## غير مُصدر (PR #102 — إعادة تقديم النواة الموحّدة مع إصلاحات السلامة)
+## غير مُصدر (PR #103 — إعادة تقديم النواة الموحّدة مع إصلاحات السلامة؛ يغلق Issue #102)
 
 ### أُضيف
 - `ocr_core.dictionaries.MedicalDictionary`: تحميل قوائم TXT/CSV/TSV مع provenance وتقارير الملفات المتخطاة، ودعم UTF-8 وWindows-1256 وUTF-16 BOM، ومطابقة بصرية محافظة وبحث تقريبي للمراجعة.
