@@ -11,6 +11,7 @@
 from __future__ import annotations
 
 import logging
+import os
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Optional
@@ -25,6 +26,31 @@ from ocr_core.remote_code import RemoteCodePolicy, verify_snapshot
 logger = logging.getLogger(__name__)
 
 DEFAULT_MODEL_ID = "jinaai/jina-ocr-v1"
+
+# Reviewed pin for the default model (#107): exact upstream revision and
+# SHA-256 of every executable/config file in that snapshot, recorded
+# 2026-12-27 after reading the code.  Opt-in is still required; these
+# defaults only spare the owner re-recording hashes by hand.  They apply
+# solely to DEFAULT_MODEL_ID -- any other model_id must supply its own
+# revision and hashes.  Weights (safetensors) are not hashed.
+PINNED_REVISION = "904f815deed0fbeab02d82d4648b70106272ffe3"
+PINNED_CODE_SHA256 = {
+    "__pycache__/deepseek_ocr_mtp.cpython-312.pyc": "4e6c54e0ffed2d11751f45f4164e4bbbddc70f4f27693ac777c204010ac900b9",
+    "chat_template.jinja": "ce725292e4c0e33d9b4d478023ad33ca69770ecef5c6ad5aac2e1852db74dd15",
+    "config.json": "d4117a4c79de2aeb428f9835c7560086b3daab10e72a185cc6245c1053684b53",
+    "configuration_deepseek_v2.py": "81bcd6629c7c71d2cd5cb8cafb4cfacdb25e5b8391c9650e87be9843831852d1",
+    "deepencoder.py": "78924e8185e76cefdd93e2e3f7075837a5cd38e1df5f0fa3ce4225d9f52ba513",
+    "deepseek_ocr_mtp.py": "5cf3bcf0177682fc0826cfbecdd911cf7420794bbb8748e162980293d7538de3",
+    "example.py": "c69b94108b26b518610f9018ce33110621391061f856b750157cceb00e1ba675",
+    "generation_config.json": "986cb6c7a2fe3deaeff0c0fba80032224129babf30252a3d45082b7a93e94598",
+    "model.safetensors.index.json": "56f696b92c44abc5f9224e075b041b52a47ce76339cb60748e3359435b440ad0",
+    "modeling_deepseekocr.py": "553f369f86096f0c11a146ea10b7fe84b837de6fdfad2792265a776263f569d0",
+    "modeling_deepseekv2.py": "fe440e6b66869fed1377aa02fae21cc46b24edc3498826bc393c17d23345ce99",
+    "processing_deepseek_ocr.py": "2968f54106dcc8e15fcb68d39746505f6692078ee8101180b547053831b4ab7a",
+    "processor_config.json": "1606faf1d462262b5eff772486b18a3302dd521d0d5deeb0d5849e05747d2de6",
+    "special_tokens_map.json": "9e89493d7938e7710c524dbaff613c3648f0a018262417af78505128004e5cb4",
+    "tokenizer_config.json": "c91831846203734af9e67ee797bf91d34f5d5383f65de47f0c970361a1caea97",
+}
 DEFAULT_PROMPT = (
     "Transcribe the provided document image into a clean "
     "Markdown format, preserving the natural reading order."
@@ -100,10 +126,23 @@ class JinaVLMEngine:
         # Gate 0 (#107): explicit opt-in + pinned revision + recorded
         # hashes, checked before importing transformers or touching the
         # cache, so a refusal downloads and executes nothing.
+        revision = self._remote_code_revision
+        expected = self._expected_code_sha256
+        if self.model_id == DEFAULT_MODEL_ID:
+            # Constructor args win, then environment, then the reviewed
+            # pin recorded above.
+            if revision is None and not os.environ.get(
+                "OCR_CORE_REMOTE_CODE_REVISION"
+            ):
+                revision = PINNED_REVISION
+            if expected is None and not os.environ.get(
+                "OCR_CORE_REMOTE_CODE_SHA256_JSON"
+            ):
+                expected = PINNED_CODE_SHA256
         remote_code = RemoteCodePolicy.resolve(
             self._trust_remote_code,
-            self._remote_code_revision,
-            self._expected_code_sha256,
+            revision,
+            expected,
         )
         remote_code.require_authorized(self.model_id)
 

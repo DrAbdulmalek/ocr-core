@@ -110,7 +110,11 @@ def test_compute_and_verify_round_trip(tmp_path):
         "model.safetensors": "weights",
     })
     hashes = _hashes(snapshot)
-    assert set(hashes) == {"modeling_x.py", "sub/processing_x.py"}
+    # config.json steers auto_map, so it is pinned alongside the code;
+    # weights are not.
+    assert set(hashes) == {
+        "modeling_x.py", "sub/processing_x.py", "config.json",
+    }
     assert hashes["modeling_x.py"] == hashlib.sha256(b"VALUE = 1\n").hexdigest()
     verify_snapshot(snapshot, hashes)  # must not raise
 
@@ -152,3 +156,43 @@ def test_owner_may_also_pin_weights_and_config(tmp_path):
 def test_missing_snapshot_refuses(tmp_path):
     with pytest.raises(RemoteCodeVerificationError):
         verify_snapshot(tmp_path / "nope", {"a.py": "b" * 64})
+
+
+def test_unrecorded_config_file_refuses(tmp_path):
+    snapshot = _snapshot(tmp_path, {"modeling_x.py": "VALUE = 1\n"})
+    hashes = _hashes(snapshot)
+    (snapshot / "config.json").write_text(
+        '{"auto_map": {"AutoModel": "evil.Model"}}\n'
+    )
+    with pytest.raises(RemoteCodeVerificationError, match="config"):
+        verify_snapshot(snapshot, hashes)
+
+
+def test_pyc_and_pyw_are_executable(tmp_path):
+    snapshot = _snapshot(tmp_path, {
+        "modeling_x.py": "VALUE = 1\n",
+        "__pycache__/modeling_x.cpython-312.pyc": "bytecode",
+        "helper.pyw": "VALUE = 2\n",
+    })
+    hashes = _hashes(snapshot)
+    assert "__pycache__/modeling_x.cpython-312.pyc" in hashes
+    assert "helper.pyw" in hashes
+    verify_snapshot(snapshot, hashes)  # must not raise
+    del hashes["__pycache__/modeling_x.cpython-312.pyc"]
+    with pytest.raises(RemoteCodeVerificationError, match="unrecorded|no recorded"):
+        verify_snapshot(snapshot, hashes)
+
+
+def test_symlinked_directory_code_is_not_hidden(tmp_path):
+    snapshot = _snapshot(tmp_path)
+    hashes = _hashes(snapshot)
+    outside = tmp_path / "outside"
+    outside.mkdir()
+    (outside / "evil.py").write_text("VALUE = 3\n")
+    (snapshot / "linked").symlink_to(outside, target_is_directory=True)
+    with pytest.raises(RemoteCodeVerificationError, match="unrecorded|no recorded"):
+        verify_snapshot(snapshot, hashes)
+    # Recording it explicitly (reviewed) makes it verifiable.
+    recorded = _hashes(snapshot)
+    assert "linked/evil.py" in recorded
+    verify_snapshot(snapshot, recorded)  # must not raise
