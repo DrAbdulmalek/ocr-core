@@ -30,8 +30,9 @@ Residual risk (documented, not eliminated): verification and import are
 not atomic (TOCTOU if another process can write the cache), transformers
 copies custom code into its modules cache, and hashing proves the code
 is the reviewed code -- it does not prove the reviewed code is benign.
-Weights/config/tokenizer files are only checked if the owner includes
-them in the expected map.
+Config files that steer loading (see ``PINNED_CONFIG_FILES``) must be
+pinned whenever present; weights/tokenizer files are only checked if
+the owner includes them in the expected map.
 """
 from __future__ import annotations
 
@@ -48,7 +49,28 @@ ENV_REMOTE_CODE_REVISION = "OCR_CORE_REMOTE_CODE_REVISION"
 ENV_REMOTE_CODE_SHA256_JSON = "OCR_CORE_REMOTE_CODE_SHA256_JSON"
 
 #: File suffixes whose presence in a snapshot means "code that can run".
-EXECUTABLE_SUFFIXES = frozenset({".py", ".so", ".dll", ".dylib", ".sh"})
+#: ``.pyc``/``.pyw``/``.pyd`` are importable just like ``.py`` -- the
+#: pinned jina-ocr-v1 snapshot even ships a ``__pycache__/*.pyc``.
+EXECUTABLE_SUFFIXES = frozenset(
+    {".py", ".pyw", ".pyc", ".pyd", ".so", ".dll", ".dylib", ".sh"}
+)
+
+#: Config files that steer which code ``from_pretrained`` imports
+#: (``auto_map`` lives in ``config.json``) or how it is invoked.  If one
+#: is present in the snapshot it must be pinned too; verifying only the
+#: ``.py`` files would let a poisoned cache redirect execution to
+#: different -- still verified -- code, or change processor/tokenizer
+#: behaviour, without touching any hashed file.
+PINNED_CONFIG_FILES = frozenset({
+    "config.json",
+    "generation_config.json",
+    "model.safetensors.index.json",
+    "preprocessor_config.json",
+    "processor_config.json",
+    "special_tokens_map.json",
+    "tokenizer_config.json",
+    "chat_template.jinja",
+})
 
 _REVISION_RE = re.compile(r"^[0-9a-f]{40}$")
 _SHA256_RE = re.compile(r"^[0-9a-f]{64}$")
@@ -183,11 +205,42 @@ def sha256_file(path: Path) -> str:
     return digest.hexdigest()
 
 
+def _walk_snapshot(snapshot_dir: Path):
+    """Yield every file in the snapshot, following symlinked dirs.
+
+    ``Path.rglob`` does not descend into symlinked directories, so a
+    poisoned cache could hide executable code behind a directory link
+    that ``from_pretrained`` would happily follow.  Walk with
+    ``followlinks=True`` and a visited-set of real paths so link cycles
+    terminate instead of looping.
+    """
+    import os
+
+    visited = set()
+    for root, dirs, files in os.walk(snapshot_dir, followlinks=True):
+        real_root = os.path.realpath(root)
+        if real_root in visited:
+            dirs[:] = []
+            continue
+        visited.add(real_root)
+        for name in files:
+            yield Path(root) / name
+
+
 def _executable_files(snapshot_dir: Path) -> dict:
     found = {}
-    for path in sorted(snapshot_dir.rglob("*")):
+    for path in _walk_snapshot(snapshot_dir):
         if path.is_file() and path.suffix.lower() in EXECUTABLE_SUFFIXES:
             found[path.relative_to(snapshot_dir).as_posix()] = path
+    return found
+
+
+def _pinned_config_files(snapshot_dir: Path) -> dict:
+    found = {}
+    for path in _walk_snapshot(snapshot_dir):
+        rel = path.relative_to(snapshot_dir).as_posix()
+        if path.is_file() and rel in PINNED_CONFIG_FILES:
+            found[rel] = path
     return found
 
 
@@ -201,9 +254,11 @@ def compute_code_hashes(snapshot_dir) -> dict:
     snapshot = Path(snapshot_dir)
     if not snapshot.is_dir():
         raise RemoteCodeVerificationError(f"Snapshot not found: {snapshot}")
+    files = _executable_files(snapshot)
+    files.update(_pinned_config_files(snapshot))
     return {
         rel_path: sha256_file(path)
-        for rel_path, path in _executable_files(snapshot).items()
+        for rel_path, path in sorted(files.items())
     }
 
 
@@ -227,6 +282,15 @@ def verify_snapshot(snapshot_dir, expected_sha256: Mapping[str, str]) -> None:
         raise RemoteCodeVerificationError(
             "Snapshot contains executable files with no recorded hash; "
             f"refusing to execute unreviewed code: {unrecorded}"
+        )
+    unrecorded_config = sorted(
+        set(_pinned_config_files(snapshot)) - set(expected)
+    )
+    if unrecorded_config:
+        raise RemoteCodeVerificationError(
+            "Snapshot contains config files that steer code loading "
+            "(auto_map / processor / tokenizer) with no recorded hash; "
+            f"refusing to execute: {unrecorded_config}"
         )
     for rel_path, digest in sorted(expected.items()):
         target = snapshot / rel_path
