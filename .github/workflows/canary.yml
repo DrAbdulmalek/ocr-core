@@ -1,0 +1,21 @@
+name: Canary CI Check
+
+# كناري مؤقت للتشخيص: هل يقلع runner أصلاً على هذا الحساب؟
+# يُحذف بعد التشخيص (قرار مراجعة 2026-12-27)
+on:
+  workflow_dispatch:
+  push:
+    branches: [ci/canary-2026-12-27]
+
+permissions:
+  contents: read
+
+jobs:
+  canary:
+    runs-on: ubuntu-latest
+    steps:
+      - name: canary-liftoff-check
+        run: |
+          echo "CANARY LIFTOFF $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          python3 -V
+          exit 0
