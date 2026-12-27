@@ -73,3 +73,31 @@ paddleocr doc_parser -i document.pdf --pipeline_version v1.8 --save_path output
 - المستودع: https://github.com/PaddlePaddle/PaddleOCR
 - بطاقة النموذج: https://huggingface.co/PaddlePaddle/PaddleOCR-VL-1.8
 - الورقة البحثية: arXiv:2612.04209
+
+## التموضع مقارنة بمحركات تحليل المستندات الأخرى (أضيف 2026-12-20)
+
+> تلبية لملاحظة مراجعة خارجية تطلب «مقارنة عملية مع نماذج OCR أخرى (مثل Surya،
+> Docling، Marker)». تموضع نوعي + رخص مُتحقَّق منها من GitHub API بتاريخ
+> 2026-12-20. **الأرقام العددية للمحركات الأخرى خارج نطاق هذا المستند عمداً**:
+> لا تُدرج إلا بعد تقييم جميع المحركات على نفس العينات الذهبية عبر بوابة
+> CER/WER في `ocr_core.benchmarks` — حفاظاً على عقد التوثيق في هذا المستودع.
+
+| المحرك | التموضع | الرخصة (تحقق 2026-12-20) |
+|---|---|---|
+| Tesseract | OCR نصي تقليدي (أسطر/صفحات) — لا تحليل بنية مستند | Apache-2.0 (tesseract-ocr/tesseract) |
+| PaddleOCR الكلاسيكي | OCR نصي عالي الأداء متعدد اللغات — لا محلل مستندات VLM | Apache-2.0 (PaddlePaddle/PaddleOCR) |
+| EasyOCR | OCR نصي مبني على PyTorch — لا تخطيط/ترتيب قراءة | Apache-2.0 (JaidedAI/EasyOCR) |
+| jina-ocr-v1 | محرك VLM المتكامل حالياً في المستودع | راجع `docs/jina_ocr_v1.md` (رخصة الكود والأوزان منفصلتان هناك) |
+| Surya | OCR + تحليل تخطيط + ترتيب قراءة + جداول في 90+ لغة | Apache-2.0 (VikParuchuri/surya) |
+| Docling | تحويل مستندات إلى مخرجات جاهزة لأنظمة genAI | MIT (DS4SD/docling) |
+| Marker | تحويل PDF إلى Markdown + JSON بسرعة ودقة عالية | Apache-2.0 (VikParuchuri/marker) |
+| **PaddleOCR-VL-1.8** | محلل مستندات 0.9B (نصوص/جداول/تخطيط/ترتيب قراءة) بأفضل نتيجة OmniDocBench v1.6 الموثقة أعلاه | Apache-2.0 (منظومة PaddleOCR) — راجع قسم الترخيص أعلاه |
+
+الفرق الجوهري عن OCR التقليدي: محركات تحليل المستندات (PaddleOCR-VL-1.8 وSurya
+وDocling وMarker) تخرج **بنية مستند** (Markdown/JSON مع تخطيط وترتيب قراءة)
+لا مجرد نص أسطر — وهذا ما يجعل مخرجاتها مدخلاً مباشراً محتملاً لعقد
+`OCRResult` v1.0 الموحد.
+
+> ملاحظة مصدر: القسم أُضيف استجابة لطلب ورد في [محادثة استشارية مشتركة](https://chat.deepseek.com/share/614n3qlc8gigb248jo)
+> (مقال ترويجي عن النموذج)، بعد التحقق من كل رخصة من مستودعها مباشرة، وحذف
+> أي أرقام غير قابلة للتحقق من مصدر رسمي.
